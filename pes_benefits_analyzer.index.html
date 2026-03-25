@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PES · Benefits Analyzer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --pu: #820AD1;
+  --pu-l: #9B2DE0;
+  --pu-xl: #F3E8FF;
+  --bg: #F7F8FA;
+  --bg2: #FFFFFF;
+  --bg3: #F0F2F5;
+  --bg4: #E8EBF0;
+  --bd: #E2E5EB;
+  --bd2: #D0D5DF;
+  --tx: #0D0F14;
+  --tx2: #525C70;
+  --tx3: #8C96A8;
+  --tx4: #B8BEC9;
+  --green: #0D7A54;
+  --green-bg: #E6F7F1;
+  --green-bd: #A8DFC9;
+  --red: #C0392B;
+  --red-bg: #FDECEA;
+  --red-bd: #F5B7B1;
+  --yellow: #7D5A00;
+  --yellow-bg: #FFF8E1;
+  --yellow-bd: #FFD54F;
+  --blue: #1565C0;
+  --blue-bg: #E3F2FD;
+  --blue-bd: #90CAF9;
+  --sidebar-w: 220px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  min-height: 100vh;
+  display: flex;
+}
+
+/* ── SIDEBAR ── */
+#sidebar {
+  width: var(--sidebar-w);
+  min-height: 100vh;
+  background: var(--bg2);
+  border-right: 1px solid var(--bd);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+
+.logo-area {
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid var(--bd);
+}
+.logo-row {
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-badge {
+  background: var(--pu);
+  color: white;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 1px;
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+.logo-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tx);
+  letter-spacing: -.2px;
+}
+.logo-sub {
+  font-size: 10px;
+  color: var(--tx3);
+  margin-top: 4px;
+  margin-left: 2px;
+}
+
+.sidebar-section {
+  padding: 16px 12px 8px;
+}
+.sidebar-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--tx4);
+  padding: 0 8px;
+  margin-bottom: 6px;
+}
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--tx2);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all .14s;
+  margin-bottom: 2px;
+}
+.sidebar-item:hover { background: var(--bg3); color: var(--tx); }
+.sidebar-item.active { background: var(--pu-xl); color: var(--pu); font-weight: 600; }
+.sidebar-item.active .si-dot { background: var(--pu); }
+.si-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--tx4);
+  flex-shrink: 0;
+}
+.si-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  background: var(--bg3);
+  border: 1px solid var(--bd2);
+  padding: 1px 6px;
+  border-radius: 10px;
+  color: var(--tx3);
+}
+.sidebar-item.active .si-badge {
+  background: rgba(130,10,209,.1);
+  border-color: rgba(130,10,209,.2);
+  color: var(--pu);
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--bd);
+  margin: 8px 12px;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 12px;
+  border-top: 1px solid var(--bd);
+}
+.sidebar-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--bd);
+  background: var(--bg3);
+  color: var(--tx2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .14s;
+  text-align: left;
+}
+.sidebar-btn:hover { background: var(--bg4); color: var(--tx); }
+.sidebar-btn.primary {
+  background: var(--pu);
+  color: white;
+  border-color: var(--pu);
+  margin-bottom: 6px;
+}
+.sidebar-btn.primary:hover { background: var(--pu-l); }
+
+/* ── MAIN CONTENT ── */
+#content {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOP BAR ── */
+#topbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--bd);
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tx);
+}
+.topbar-meta {
+  font-size: 11px;
+  color: var(--tx3);
+  margin-top: 2px;
+}
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .14s;
+  border: 1px solid var(--bd);
+  background: var(--bg2);
+  color: var(--tx2);
+}
+.btn:hover { background: var(--bg3); color: var(--tx); }
+.btn.primary { background: var(--pu); color: white; border-color: var(--pu); }
+.btn.primary:hover { background: var(--pu-l); }
+
+/* ── PAGE ── */
+#page {
+  padding: 28px 32px 60px;
+  flex: 1;
+}
+
+/* ── VIEWS ── */
+.view { display: none; flex-direction: column; gap: 22px; }
+.view.active { display: flex; }
+
+/* ── SECTION HEADER ── */
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sec-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx);
+}
+.sec-meta { font-size: 11px; color: var(--tx3); }
+
+/* ── KPI GRID ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.kpi {
+  background: var(--bg2);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  padding: 16px 18px;
+  position: relative;
+}
+.kpi-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.kpi-lbl { font-size: 11px; font-weight: 500; color: var(--tx3); }
+.kpi-icon {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  background: var(--bg3);
+}
+.kpi-val { font-size: 20px; font-weight: 700; color: var(--tx); line-height: 1; margin-bottom: 4px; }
+.kpi-sub { font-size: 11px; color: var(--tx3); }
+.kpi-bar { height: 3px; background: var(--bg4); border-radius: 2px; overflow: hidden; margin-top: 10px; }
+.kpi-bar-f { height: 100%; border-radius: 2px; }
+
+/* ── TAG ── */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  white-space: nowrap;
+}
+.tag-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+.tag-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+.tag-yellow { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow-bd); }
+.tag-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }
+.tag-gray { background: var(--bg3); color: var(--tx3); border: 1px solid var(--bd2); }
+.tag-pu { background: var(--pu-xl); color: var(--pu); border: 1px solid rgba(130,10,209,.2); }
+
+/* ── CARD ── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.card-head {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--bd);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg3);
+}
+.card-title { font-size: 12px; font-weight: 600; color: var(--tx); }
+
+/* ── TABLE ── */
+.tscroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th {
+  padding: 9px 14px;
+  text-align: left;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+  color: var(--tx3);
+  font-weight: 600;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--bd);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--bd);
+  color: var(--tx2);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #FAFBFC; }
+.num { font-family: 'JetBrains Mono', monospace; text-align: right; font-size: 12px; }
+.bold { font-weight: 600; color: var(--tx); }
+.pos { color: var(--green); font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; }
+.neg { color: var(--red); font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; }
+.neu { color: var(--tx3); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+.row-alert { background: #FFF9F9 !important; }
+.row-alert td { color: var(--tx) !important; }
+.row-warn { background: #FFFDF0 !important; }
+
+/* ── EMPRESA ── */
+.emp-grp { background: var(--bg2); border: 1px solid var(--bd); border-radius: 10px; overflow: hidden; margin-bottom: 8px; }
+.emp-head { padding: 12px 16px; background: var(--bg3); border-bottom: 1px solid var(--bd); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background .12s; }
+.emp-head:hover { background: var(--bg4); }
+.emp-name { font-size: 12px; font-weight: 600; color: var(--tx); }
+.emp-sub { font-size: 10px; color: var(--tx3); margin-top: 2px; }
+.emp-body { display: none; }
+.emp-body.open { display: block; }
+
+/* ── ALERT BOX ── */
+.alert-box {
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 12px;
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.alert-box.red { background: var(--red-bg); border: 1px solid var(--red-bd); color: var(--red); }
+.alert-box.yellow { background: var(--yellow-bg); border: 1px solid var(--yellow-bd); color: var(--yellow); }
+.alert-box.green { background: var(--green-bg); border: 1px solid var(--green-bd); color: var(--green); }
+.alert-title { font-weight: 700; margin-bottom: 2px; }
+
+/* ── HISTORY ── */
+.hist-card {
+  background: var(--bg2);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: all .14s;
+  display: flex; align-items: center; gap: 16px;
+}
+.hist-card:hover { border-color: var(--pu); box-shadow: 0 2px 8px rgba(130,10,209,.08); }
+.hist-month {
+  background: var(--pu-xl);
+  color: var(--pu);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 7px;
+  white-space: nowrap;
+  min-width: 72px;
+  text-align: center;
+}
+.hist-info { flex: 1; }
+.hist-title { font-size: 13px; font-weight: 600; color: var(--tx); margin-bottom: 3px; }
+.hist-sub { font-size: 11px; color: var(--tx3); }
+.hist-actions { display: flex; gap: 6px; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg3); }
+::-webkit-scrollbar-thumb { background: var(--bd2); border-radius: 3px; }
+
+/* ── TABS (within views) ── */
+.vtabs { display: flex; gap: 2px; border-bottom: 1px solid var(--bd); margin-bottom: 4px; }
+.vtab { padding: 8px 16px; font-size: 12px; font-weight: 500; color: var(--tx3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .14s; background: none; border-top: none; border-left: none; border-right: none; }
+.vtab:hover { color: var(--tx); }
+.vtab.active { color: var(--pu); border-bottom-color: var(--pu); font-weight: 600; }
+
+.sub-pane { display: none; flex-direction: column; gap: 16px; padding-top: 4px; }
+.sub-pane.active { display: flex; }
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 60px 20px; color: var(--tx3); }
+.empty-icon { font-size: 36px; margin-bottom: 12px; }
+.empty-title { font-size: 14px; font-weight: 600; color: var(--tx2); margin-bottom: 6px; }
+.empty-sub { font-size: 12px; }
+
+/* ── MODAL OVERLAY ── */
+#overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 200; display: none; align-items: center; justify-content: center; }
+#overlay.open { display: flex; }
+.modal { background: var(--bg2); border-radius: 12px; border: 1px solid var(--bd); padding: 24px; width: 380px; max-width: 95vw; }
+.modal-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.modal-sub { font-size: 12px; color: var(--tx3); margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+/* ── SHARE MODAL ── */
+.share-url-box {
+  display: flex; gap: 8px; align-items: center;
+  background: var(--bg3);
+  border: 1px solid var(--bd2);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 14px 0;
+}
+.share-url-box input {
+  flex: 1; border: none; background: transparent;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: var(--tx2); outline: none; min-width: 0;
+}
+.share-url-box button {
+  flex-shrink: 0; padding: 5px 12px;
+  border-radius: 6px; border: 1px solid var(--bd2);
+  background: var(--bg2); font-size: 11px; font-weight: 600;
+  cursor: pointer; color: var(--tx2); transition: all .12s;
+  white-space: nowrap;
+}
+.share-url-box button:hover { background: var(--pu); color: white; border-color: var(--pu); }
+.share-copy-msg { font-size: 11px; color: var(--green); font-weight: 600; display: none; margin-top: -8px; }
+
+/* ── EXPORT DROPDOWN ── */
+.dropdown { position: relative; display: inline-block; }
+.dropdown-menu {
+  position: absolute; top: calc(100% + 6px); right: 0;
+  background: var(--bg2); border: 1px solid var(--bd);
+  border-radius: 9px; box-shadow: 0 6px 24px rgba(0,0,0,.10);
+  min-width: 200px; z-index: 200; display: none;
+  overflow: hidden;
+}
+.dropdown-menu.open { display: block; }
+.dropdown-item {
+  padding: 10px 16px; font-size: 12px; font-weight: 500;
+  color: var(--tx2); cursor: pointer; transition: background .1s;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--bd);
+}
+.dropdown-item:last-child { border-bottom: none; }
+.dropdown-item:hover { background: var(--bg3); color: var(--tx); }
+.dropdown-item .di-icon { font-size: 14px; width: 20px; text-align: center; }
+.dropdown-item .di-label { flex: 1; }
+.dropdown-item .di-sub { font-size: 10px; color: var(--tx3); font-weight: 400; }
+
+/* animations */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.view.active { animation: fadeUp .25s ease; }
+
+/* ── ONBOARDING ── */
+#onboarding-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: linear-gradient(135deg, #F7F0FF 0%, #EFF6FF 50%, #F0FFF8 100%);
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeUp .35s ease;
+}
+.ob-card {
+  background: white;
+  border: 1px solid var(--bd);
+  border-radius: 18px;
+  padding: 48px 44px 40px;
+  width: 480px;
+  max-width: 95vw;
+  box-shadow: 0 8px 40px rgba(130,10,209,.10), 0 2px 8px rgba(0,0,0,.06);
+  text-align: center;
+}
+.ob-logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin-bottom: 32px;
+}
+.ob-logo-badge {
+  background: var(--pu); color: white;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500; font-size: 14px; letter-spacing: 1px;
+  padding: 6px 12px; border-radius: 7px;
+}
+.ob-logo-text { font-size: 15px; font-weight: 700; color: var(--tx); }
+.ob-wave { font-size: 44px; margin-bottom: 16px; display: block;
+  animation: wave 1.8s ease-in-out infinite; transform-origin: 70% 80%; }
+@keyframes wave {
+  0%,100% { transform: rotate(0deg); }
+  15% { transform: rotate(18deg); }
+  30% { transform: rotate(-8deg); }
+  45% { transform: rotate(16deg); }
+  60% { transform: rotate(-4deg); }
+}
+.ob-title {
+  font-size: 22px; font-weight: 700; color: var(--tx);
+  margin-bottom: 8px; line-height: 1.3;
+}
+.ob-sub {
+  font-size: 13px; color: var(--tx3); margin-bottom: 32px;
+  line-height: 1.6;
+}
+.ob-input-wrap {
+  position: relative; margin-bottom: 12px;
+}
+.ob-input {
+  width: 100%; padding: 14px 18px;
+  border: 2px solid var(--bd2); border-radius: 10px;
+  font-size: 15px; font-family: 'Inter', sans-serif;
+  color: var(--tx); background: var(--bg);
+  outline: none; transition: border-color .18s;
+  text-align: center;
+}
+.ob-input:focus { border-color: var(--pu); background: white; }
+.ob-input::placeholder { color: var(--tx4); }
+.ob-btn {
+  width: 100%; padding: 14px;
+  background: var(--pu); color: white;
+  border: none; border-radius: 10px;
+  font-size: 15px; font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer; transition: all .18s;
+  margin-top: 4px;
+}
+.ob-btn:hover { background: var(--pu-l); transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(130,10,209,.25); }
+.ob-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+.ob-skip {
+  margin-top: 16px; font-size: 11px; color: var(--tx4);
+  cursor: pointer; transition: color .14s;
+}
+.ob-skip:hover { color: var(--tx3); }
+.ob-privacy {
+  margin-top: 20px; font-size: 10px; color: var(--tx4);
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboarding-overlay">
+  <div class="ob-card">
+    <div class="ob-logo">
+      <div class="ob-logo-badge">PES</div>
+      <div class="ob-logo-text">Benefits Analyzer</div>
+    </div>
+    <span class="ob-wave">👋</span>
+    <div class="ob-title">Olá! Seja muito bem-vindo.</div>
+    <div class="ob-sub">
+      Como posso te chamar?<br>
+      Esse nome vai aparecer na sua tela sempre que você entrar.
+    </div>
+    <div class="ob-input-wrap">
+      <input
+        class="ob-input"
+        id="ob-name-input"
+        type="text"
+        placeholder="Seu nome ou apelido..."
+        maxlength="30"
+        autocomplete="off"
+        oninput="obCheckInput()"
+        onkeydown="if(event.key==='Enter') obConfirm()"
+      >
+    </div>
+    <button class="ob-btn" id="ob-btn" onclick="obConfirm()" disabled>
+      Entrar ✨
+    </button>
+    <div class="ob-skip" onclick="obConfirm(true)">Preferir não informar</div>
+    <div class="ob-privacy">
+      🔒 Seu nome fica salvo apenas no seu navegador.<br>
+      Nenhuma informação é enviada a servidores externos.
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="logo-area">
+    <div class="logo-row">
+      <div class="logo-badge">PES</div>
+      <div class="logo-title">Benefits Analyzer</div>
+    </div>
+    <div class="logo-sub">Payroll · Employee Solutions</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Análises Salvas</div>
+    <div id="sidebar-history">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <div class="sidebar-bottom">
+    <button class="sidebar-btn primary" onclick="navTo('nova')">+ Nova Análise</button>
+    <button class="sidebar-btn" onclick="showClearConfirm()">Limpar histórico</button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+  <div id="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Benefits Analyzer</div>
+      <div class="topbar-meta" id="topbar-meta">Selecione ou crie uma análise</div>
+    </div>
+    <div class="topbar-actions" id="topbar-actions"></div>
+  </div>
+
+  <div id="page">
+
+    <!-- VIEW: HOME -->
+    <div class="view active" id="view-home">
+      <div style="padding: 20px 0 10px;">
+        <div style="font-size:22px;font-weight:700;color:var(--tx);margin-bottom:6px;" id="home-welcome">Olá! 👋</div>
+        <div style="font-size:13px;color:var(--tx3);">Selecione uma análise salva no menu lateral ou crie uma nova.</div>
+      </div>
+      <div id="home-history-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;"></div>
+      <div id="home-empty" class="empty" style="display:none;">
+        <div class="empty-icon">📂</div>
+        <div class="empty-title">Nenhuma análise salva ainda</div>
+        <div class="empty-sub">Clique em "Nova Análise" para começar</div>
+      </div>
+    </div>
+
+    <!-- VIEW: NOVA -->
+    <div class="view" id="view-nova">
+      <div style="font-size:16px;font-weight:700;margin-bottom:4px;">Nova Análise</div>
+      <div style="font-size:12px;color:var(--tx3);margin-bottom:8px;">Cole os dados da análise em JSON ou use os dados de exemplo (MAR/26).</div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">Identificação da análise</span></div>
+        <div style="padding:18px;display:flex;flex-direction:column;gap:14px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Mês de Referência</label>
+              <input id="inp-mes" type="text" placeholder="ex: MAR/26"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Colaboradores</label>
+              <input id="inp-colab" type="text" placeholder="ex: 8.622"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Fonte / Arquivo</label>
+            <input id="inp-fonte" type="text" placeholder="ex: Folha_24032026"
+              style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Total Benefícios (R$)</label>
+              <input id="inp-total" type="number" placeholder="1508176.88"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">M1 Conformidade (%)</label>
+              <input id="inp-m1" type="number" step="0.01" placeholder="99.21"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Divergências Reais</label>
+              <input id="inp-div" type="number" placeholder="9"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">M2 Devoluções (%)</label>
+              <input id="inp-m2" type="number" step="0.01" placeholder="0.14"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Combinações Analisadas</label>
+              <input id="inp-comb" type="number" placeholder="3223"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Pendentes</label>
+              <input id="inp-pend" type="number" placeholder="6"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;padding-top:4px;">
+            <button class="btn primary" onclick="saveNew()">💾 Salvar Análise</button>
+            <button class="btn" onclick="loadMAR26Example()">Carregar exemplo MAR/26</button>
+            <button class="btn" onclick="navTo('home')">Cancelar</button>
+          </div>
+          <div id="save-msg" style="font-size:12px;color:var(--green);display:none;font-weight:600;">✓ Análise salva com sucesso!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: ANÁLISE (dashboard) -->
+    <div class="view" id="view-analise">
+
+      <!-- KPIs -->
+      <div class="kpi-grid" id="dash-kpis"></div>
+
+      <!-- Alertas rápidos -->
+      <div id="dash-alerts"></div>
+
+      <!-- TABS -->
+      <div>
+        <div class="vtabs">
+          <button class="vtab active" onclick="vt('resumo',this)">Resumo de Verbas</button>
+          <button class="vtab" onclick="vt('empresa',this)">Por Empresa</button>
+          <button class="vtab" onclick="vt('validacao',this)">Validação</button>
+        </div>
+
+        <!-- RESUMO -->
+        <div class="sub-pane active" id="vt-resumo">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Variação mensal por verba — OUT/25 → MAR/26</span>
+              <span class="tag tag-gray" id="badge-verbas">18 verbas</span>
+            </div>
+            <div class="tscroll">
+              <table>
+                <thead><tr>
+                  <th>Cod.</th><th>Descrição</th><th>Clas.</th>
+                  <th class="num">OUT/25</th><th class="num">NOV/25</th><th class="num">DEZ/25</th>
+                  <th class="num">JAN/26</th><th class="num">FEV/26</th><th class="num">MAR/26</th>
+                  <th class="num">Var. Mês</th><th class="num">Média 3M</th><th class="num">Var. 3M</th>
+                  <th class="num">Média 6M</th><th style="min-width:200px">Justificativa</th>
+                </tr></thead>
+                <tbody id="tbody-resumo"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- EMPRESA -->
+        <div class="sub-pane" id="vt-empresa">
+          <div id="emp-container"></div>
+        </div>
+
+        <!-- VALIDAÇÃO -->
+        <div class="sub-pane" id="vt-validacao">
+          <div class="kpi-grid" id="val-kpis"></div>
+
+          <!-- Sumário -->
+          <div class="card">
+            <div class="card-head"><span class="card-title">Sumário por Categoria</span></div>
+            <div class="tscroll">
+              <table>
+                <thead><tr><th>Categoria</th><th class="num">Qtd</th><th>Significado</th><th>Ação</th></tr></thead>
+                <tbody>
+                  <tr><td class="bold">✓ OK Total</td><td class="num bold" style="color:var(--green)">3.193</td><td style="color:var(--tx3)">Conferidos e corretos</td><td><span class="tag tag-green">Nenhuma</span></td></tr>
+                  <tr><td class="bold">P2 OK — 3807 = 3621</td><td class="num bold" style="color:var(--green)">1.383</td><td style="color:var(--tx3)">Folha 3807 igual a 3621</td><td><span class="tag tag-green">Nenhuma</span></td></tr>
+                  <tr class="row-warn"><td class="bold">⚠ Desconto Mês Seguinte</td><td class="num bold" style="color:var(--yellow)">21</td><td style="color:var(--tx3)">3808 abatido (parcial ou total) — sinalizado, não é erro</td><td><span class="tag tag-yellow">Monitorar</span></td></tr>
+                  <tr class="row-alert"><td class="bold">✗ Divergência 3807/3621</td><td class="num bold" style="color:var(--red)">3</td><td style="color:var(--tx3)">3807 ≠ 3621 sem 3808 que justifique</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                  <tr class="row-alert"><td class="bold">✗ Pendente Outras Verbas</td><td class="num bold" style="color:var(--red)">6</td><td style="color:var(--tx3)">Lançamento sem correspondência na folha</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                  <tr><td class="bold">3856 Só Folha (OK)</td><td class="num bold" style="color:var(--blue)">109</td><td style="color:var(--tx3)">Múltiplos de R$ 879 — regra correta</td><td><span class="tag tag-blue">OK</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- DIV 3807 -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Divergências 3807/3621 — sem 3808 que justifique</span>
+              <span class="tag tag-red">3 divergências</span>
+            </div>
+            <div class="tscroll">
+              <table>
+                <thead><tr>
+                  <th>ID Global</th><th class="num">Lanç. 3807</th><th class="num">Folha 3807</th>
+                  <th class="num">Folha 3621</th><th class="num">Folha 3808</th><th>Observação</th><th>Status</th>
+                </tr></thead>
+                <tbody>
+                  <tr class="row-alert"><td class="bold">614</td><td class="num neu">—</td><td class="num neu">R$ 0,00</td><td class="num neg">R$ 930,29</td><td class="num neu">—</td><td style="font-size:11px;color:var(--tx2)">3807 = R$ 0,00 dif. de 3621 = R$ 930,29 sem 3808</td><td><span class="tag tag-red">DIVERGÊNCIA</span></td></tr>
+                  <tr class="row-alert"><td class="bold">3494</td><td class="num pos">R$ 2,58</td><td class="num neu">—</td><td class="num neu">—</td><td class="num neu">—</td><td style="font-size:11px;color:var(--tx2)">3807 sem correspondência na folha 3621</td><td><span class="tag tag-red">DIVERGÊNCIA</span></td></tr>
+                  <tr class="row-alert"><td class="bold">7215</td><td class="num pos">R$ 57,56</td><td class="num neu">—</td><td class="num neu">—</td><td class="num neu">—</td><td style="font-size:11px;color:var(--tx2)">3807 sem correspondência na folha 3621</td><td><span class="tag tag-red">DIVERGÊNCIA</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- DESC PARCIAL -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Desconto Mês Seguinte — 3808 cobre parcialmente (amostra)</span>
+              <span class="tag tag-yellow">3 parciais de 21</span>
+            </div>
+            <div class="tscroll">
+              <table>
+                <thead><tr>
+                  <th>ID</th><th>Nome</th><th class="num">Folha 3807</th><th class="num">Folha 3621</th><th class="num">Folha 3808</th><th>Observação</th><th>Status</th>
+                </tr></thead>
+                <tbody>
+                  <tr class="row-warn"><td class="bold">52716</td><td>ANGELICA CAPOVILLA ROMAN</td><td class="num">R$ 2.121,12</td><td class="num">R$ 583,80</td><td class="num" style="color:var(--yellow)">R$ 1.869,11</td><td style="font-size:11px">3808 cobre parte (R$ 2.121 vs R$ 583)</td><td><span class="tag tag-yellow">Desc. Parcial</span></td></tr>
+                  <tr class="row-warn"><td class="bold">496</td><td>ERIC TORTI</td><td class="num">R$ 517,81</td><td class="num neu">—</td><td class="num" style="color:var(--yellow)">R$ 607,52</td><td style="font-size:11px">3808 cobre parte (R$ 518 vs R$ 0)</td><td><span class="tag tag-yellow">Desc. Parcial</span></td></tr>
+                  <tr class="row-warn"><td class="bold">681</td><td>SINARA SANTOS SILVA</td><td class="num">R$ 330,69</td><td class="num neu">—</td><td class="num" style="color:var(--yellow)">R$ 500,94</td><td style="font-size:11px">3808 cobre parte (R$ 331 vs R$ 0)</td><td><span class="tag tag-yellow">Desc. Parcial</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PENDENTES -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Lançamentos sem correspondência na folha</span>
+              <span class="tag tag-red">6 pendentes</span>
+            </div>
+            <div class="tscroll">
+              <table>
+                <thead><tr><th>ID Global</th><th>Nome</th><th>Cod.</th><th>Descrição</th><th class="num">Val. Lançamento</th><th>Ação</th></tr></thead>
+                <tbody>
+                  <tr class="row-alert"><td class="bold">69127</td><td>ROBERTA ALMEIDA BELEM DE OLIVEIRA</td><td>5814</td><td>Dev. Assistência Médica</td><td class="num neg">R$ 1.785,00</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                  <tr class="row-alert"><td class="bold">64316</td><td>CAROLINA SOUZA CARNEIRO</td><td>5814</td><td>Dev. Assistência Médica</td><td class="num neg">R$ 595,00</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                  <tr class="row-alert"><td class="bold">58173</td><td>FELIPE FREITAS DE MIRANDA</td><td>5814</td><td>Dev. Assistência Médica</td><td class="num neg">R$ 595,00</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                  <tr class="row-alert"><td class="bold">54864</td><td>AMANDA SILVA DOS SANTOS</td><td>5816</td><td>Devolução de Odonto</td><td class="num neg">R$ 1.471,80</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                  <tr class="row-alert"><td class="bold">27831</td><td>RACHEL PACHECO GUIMARAES</td><td>3961</td><td>Dev Co-part. Assist. Médica</td><td class="num neg">R$ 242,77</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                  <tr class="row-alert"><td class="bold">3593</td><td>GUILHERME ANTONIO GURGEL PRADO</td><td>5814</td><td>Dev. Assistência Médica</td><td class="num neg">R$ 2.975,00</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div><!-- /vt-validacao -->
+      </div>
+
+    </div><!-- /view-analise -->
+
+    <!-- VIEW: HISTÓRICO -->
+    <div class="view" id="view-historico">
+      <div style="font-size:16px;font-weight:700;margin-bottom:4px;">Histórico de Análises</div>
+      <div style="font-size:12px;color:var(--tx3);">Todas as análises salvas por período.</div>
+      <div id="hist-grid" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div id="hist-empty" class="empty" style="display:none;">
+        <div class="empty-icon">📂</div>
+        <div class="empty-title">Sem histórico</div>
+        <div class="empty-sub">Salve análises para visualizá-las aqui</div>
+      </div>
+    </div>
+
+  </div><!-- /page -->
+</div><!-- /content -->
+
+<!-- SHARE MODAL -->
+<div id="share-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:300;display:none;align-items:center;justify-content:center;">
+  <div class="modal" style="width:460px;">
+    <div class="modal-title">Compartilhar Análise</div>
+    <div class="modal-sub">O link abaixo contém os dados desta análise e pode ser aberto em qualquer navegador.</div>
+    <div class="share-url-box">
+      <input id="share-url-input" readonly type="text" value="">
+      <button onclick="copyShareUrl()">Copiar link</button>
+    </div>
+    <div class="share-copy-msg" id="share-copy-msg">✓ Link copiado!</div>
+    <div style="font-size:11px;color:var(--tx3);margin-top:8px;line-height:1.6;">
+      ⚠ O link inclui todos os dados da análise. Compartilhe somente com pessoas autorizadas.
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeShareModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div id="overlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Confirmar ação</div>
+    <div class="modal-sub" id="modal-sub">Tem certeza?</div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn primary" id="modal-confirm-btn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────
+// DATA — MAR/26
+// ─────────────────────────────────────
+const MAR26_DATA = {
+  mes:'MAR/26', fonte:'Folha_24032026', colab:'8.622', linhas:'16.638',
+  total_mar:1508176.88, total_fev:1031921.93,
+  m1_conf:99.21, m1_div:9, m1_ok:true,
+  m2_pct:0.14, m2_ok:true,
+  n_verbas:18, n_empresas:11, n_comb:3223,
+  pendentes:6, desc_parcial:21, div3807:3, s3856:109,
+  verbas:[
+    {cod:'912',desc:'Aux. Creche',clas:'PGTO',out25:383421.64,nov25:344113.53,dez25:365038.34,jan26:573479.2,fev26:427029.96,mar26:505560.21,var_mes:0.1839,media3m:502023.12,var3m:0.0070,media6m:433107.15,var6m:0.1673,just:'Crescimento de +18.4% vs FEV/26.'},
+    {cod:'5322',desc:'Seguros - Custo Empresa',clas:'OUTRO',out25:297193.95,nov25:301590.94,dez25:303120.37,jan26:304592.66,fev26:304461.9,mar26:319059.74,var_mes:0.0479,media3m:309371.43,var3m:0.0313,media6m:305003.26,var6m:0.0461,just:'Variação dentro do esperado.'},
+    {cod:'3807',desc:'Coparticipação (Importação)',clas:'OUTRO',out25:59656.95,nov25:61673.75,dez25:8269.72,jan26:71932.62,fev26:21499.12,mar26:211722.67,var_mes:8.8480,media3m:101718.14,var3m:1.0815,media6m:72459.14,var6m:1.9220,just:'Alta de +884.8%. Verificar novos elegíveis.'},
+    {cod:'3621',desc:'Co-part. Assist. Médica',clas:'DESC',out25:59558.45,nov25:60797.58,dez25:8772.32,jan26:71132.15,fev26:21981.39,mar26:206935.82,var_mes:8.4141,media3m:100016.45,var3m:1.0690,media6m:71529.62,var6m:1.8930,just:'Alta de +841.4%. Verificar novos elegíveis.'},
+    {cod:'3856',desc:'Aux. Fig. Parentais c/ filho def.',clas:'PGTO',out25:94896,nov25:104601,dez25:108996,jan26:110754,fev26:113391,mar26:118665,var_mes:0.0465,media3m:114270,var3m:0.0385,media6m:108550.5,var6m:0.0932,just:'Variação dentro do esperado.'},
+    {cod:'3857',desc:'Aux. Retroativo Fig. Parentais',clas:'PGTO',out25:21244.24,nov25:109353.95,dez25:48425.39,jan26:25639.24,fev26:45504.62,mar26:46530.31,var_mes:0.0225,media3m:39224.72,var3m:0.1862,media6m:49449.63,var6m:-0.0590,just:'Variação dentro do esperado.'},
+    {cod:'3625',desc:'Desconto de Idiomas',clas:'DESC',out25:41250,nov25:54000,dez25:60150,jan26:42000,fev26:39000,mar26:31950,var_mes:-0.1808,media3m:37650,var3m:-0.1514,media6m:44725,var6m:-0.2856,just:'Redução de -18.1% vs FEV/26.'},
+    {cod:'5905',desc:'VT - Total Utilizado',clas:'OUTRO',out25:24122.26,nov25:23003.36,dez25:20964.38,jan26:20564.9,fev26:26095.16,mar26:29372.24,var_mes:0.1256,media3m:25344.1,var3m:0.1589,media6m:24020.38,var6m:0.2228,just:'Crescimento de +12.6% vs FEV/26.'},
+    {cod:'5903',desc:'VT - Custo Empresa',clas:'OUTRO',out25:11547.96,nov25:10846.8,dez25:9430.77,jan26:9158.11,fev26:13596.73,mar26:16371.92,var_mes:0.2041,media3m:13042.25,var3m:0.2553,media6m:11825.38,var6m:0.3845,just:'Crescimento de +20.4% vs FEV/26.'},
+    {cod:'5901',desc:'Vale Transporte',clas:'DESC',out25:12574.3,nov25:12156.56,dez25:11533.61,jan26:11406.79,fev26:12498.43,mar26:13000.32,var_mes:0.0402,media3m:12301.85,var3m:0.0568,media6m:12195,var6m:0.0660,just:'Variação dentro do esperado.'},
+    {cod:'3808',desc:'Copart. pendente de desconto',clas:'OUTRO',out25:1328.83,nov25:4639.32,dez25:1897.91,jan26:7451.07,fev26:1533.9,mar26:6308.9,var_mes:3.1130,media3m:5097.96,var3m:0.2375,media6m:3859.99,var6m:0.6344,just:'Alta de +311.3%. Verificar novos elegíveis.'},
+    {cod:'3018',desc:'Pgto. Vale Transporte',clas:'PGTO',out25:222.6,nov25:0,dez25:0,jan26:331.1,fev26:4127.94,mar26:2399.75,var_mes:-0.4187,media3m:2286.26,var3m:0.0496,media6m:1180.23,var6m:1.0333,just:'Queda relevante -41.9%. Revisar antes do fechamento.'},
+    {cod:'3663',desc:'Dev. Desc. de Idiomas',clas:'PGTO',out25:600,nov25:300,dez25:71100,jan26:300,fev26:600,mar26:300,var_mes:-0.5,media3m:400,var3m:-0.25,media6m:12200,var6m:-0.9754,just:'Queda relevante -50.0%. Revisar antes do fechamento.'},
+    {cod:'3650',desc:'Assist. Médica Mês Anterior',clas:'DESC',out25:0,nov25:0,dez25:551.78,jan26:551.78,fev26:551.78,mar26:0,var_mes:-1,media3m:367.85,var3m:-1,media6m:275.89,var6m:-1,just:'CRÍTICO: queda -100%. Verificar lançamento.'},
+    {cod:'5904',desc:'Dev. Vale Transporte',clas:'PGTO',out25:2283.08,nov25:0,dez25:0,jan26:0,fev26:50,mar26:0,var_mes:-1,media3m:16.67,var3m:-1,media6m:388.85,var6m:-1,just:'CRÍTICO: queda -100%. Verificar lançamento.'},
+    {cod:'3111',desc:'Aux. Creche Retroativo',clas:'PGTO',out25:0,nov25:1209,dez25:0,jan26:0,fev26:0,mar26:0,var_mes:null,media3m:0,var3m:null,media6m:201.5,var6m:-1,just:'Variação dentro do esperado.'},
+    {cod:'3961',desc:'Dev Co-part. Assist. Médica',clas:'PGTO',out25:0,nov25:0,dez25:0,jan26:420,fev26:0,mar26:0,var_mes:null,media3m:140,var3m:-1,media6m:70,var6m:-1,just:'Variação dentro do esperado.'},
+    {cod:'5816',desc:'Dev. Assist. Odontológica',clas:'PGTO',out25:0,nov25:0,dez25:0,jan26:48.76,fev26:0,mar26:0,var_mes:null,media3m:16.25,var3m:-1,media6m:8.13,var6m:-1,just:'Variação dentro do esperado.'}
+  ],
+  empresas:[
+    {nome:'NU FINANCEIRA S A',verbas:[{tipo:'Aux. Parentais',cod:'3856',fev26:71199,mar26:72957,var_mes:0.025},{tipo:'Aux. Parentais',cod:'3857',fev26:36027.62,mar26:10356,var_mes:-0.713},{tipo:'Auxilio Creche',cod:'912',fev26:193653.45,mar26:237903.8,var_mes:0.229},{tipo:'Copart. Saúde',cod:'3807',fev26:10966.75,mar26:92974.15,var_mes:7.478},{tipo:'Copart. Saúde',cod:'3621',fev26:11521.04,mar26:88949.49,var_mes:6.721},{tipo:'Copart. Saúde',cod:'3808',fev26:343.65,mar26:4356.45,var_mes:11.677},{tipo:'Idiomas',cod:'3625',fev26:13050,mar26:10050,var_mes:-0.230},{tipo:'Seguros',cod:'5322',fev26:110601.57,mar26:117066.7,var_mes:0.059},{tipo:'Vale Transporte',cod:'5905',fev26:20866.42,mar26:22709.52,var_mes:0.088}],total_mar:682732.38,total_fev:493406.58},
+    {nome:'NU PAGAMENTOS S A',verbas:[{tipo:'Aux. Parentais',cod:'3857',fev26:9477,mar26:30900.31,var_mes:2.261},{tipo:'Aux. Parentais',cod:'3856',fev26:26370,mar26:28128,var_mes:0.067},{tipo:'Auxilio Creche',cod:'912',fev26:130903,mar26:138244.17,var_mes:0.056},{tipo:'Copart. Saúde',cod:'3621',fev26:4559.56,mar26:64606.39,var_mes:13.169},{tipo:'Copart. Saúde',cod:'3807',fev26:4559.56,mar26:64292.25,var_mes:13.101},{tipo:'Idiomas',cod:'3625',fev26:16200,mar26:13050,var_mes:-0.194},{tipo:'Seguros',cod:'5322',fev26:102212.77,mar26:108013.88,var_mes:0.057}],total_mar:454570.24,total_fev:299748.75},
+    {nome:'NU BRASIL TECNOLOGIA LTDA',verbas:[{tipo:'Aux. Parentais',cod:'3856',fev26:11427,mar26:12306,var_mes:0.077},{tipo:'Auxilio Creche',cod:'912',fev26:74438.36,mar26:95557.24,var_mes:0.284},{tipo:'Copart. Saúde',cod:'3807',fev26:4108.2,mar26:36987.99,var_mes:8.004},{tipo:'Copart. Saúde',cod:'3621',fev26:4036.18,mar26:36247.57,var_mes:7.981},{tipo:'Idiomas',cod:'3625',fev26:6600,mar26:6150,var_mes:-0.068},{tipo:'Seguros',cod:'5322',fev26:68362.9,mar26:70366.43,var_mes:0.029}],total_mar:265223.53,total_fev:175337.19},
+    {nome:'NU INVESTIMENTOS S.A.',verbas:[{tipo:'Aux. Parentais',cod:'3856',fev26:2637,mar26:2637,var_mes:0},{tipo:'Auxilio Creche',cod:'912',fev26:15417.15,mar26:16720,var_mes:0.085},{tipo:'Copart. Saúde',cod:'3621',fev26:523.3,mar26:8829.83,var_mes:15.87},{tipo:'Copart. Saúde',cod:'3807',fev26:523.3,mar26:8829.83,var_mes:15.87},{tipo:'Seguros',cod:'5322',fev26:11086.51,mar26:11363.41,var_mes:0.025}],total_mar:49772.79,total_fev:31729.98},
+    {nome:'NU CRYPTO LTDA',verbas:[{tipo:'Auxilio Creche',cod:'912',fev26:10594,mar26:10100,var_mes:-0.047},{tipo:'Copart. Saúde',cod:'3621',fev26:468.92,mar26:2252.76,var_mes:3.804},{tipo:'Copart. Saúde',cod:'3807',fev26:468.92,mar26:2252.76,var_mes:3.804},{tipo:'Idiomas',cod:'3625',fev26:900,mar26:600,var_mes:-0.333},{tipo:'Seguros',cod:'5322',fev26:6189.64,mar26:6407.48,var_mes:0.035}],total_mar:22598.32,total_fev:19114.14},
+    {nome:'NUCOMMERCE LTDA',verbas:[{tipo:'Aux. Parentais',cod:'3856',fev26:879,mar26:1758,var_mes:1.0},{tipo:'Auxilio Creche',cod:'912',fev26:704,mar26:3251,var_mes:3.618},{tipo:'Copart. Saúde',cod:'3621',fev26:19.32,mar26:3007.56,var_mes:154.67},{tipo:'Idiomas',cod:'3625',fev26:300,mar26:300,var_mes:0},{tipo:'Seguros',cod:'5322',fev26:2926.37,mar26:2606.09,var_mes:-0.109}],total_mar:17446.21,total_fev:4848.01},
+    {nome:'OLIVIA AI DO BRASIL',verbas:[{tipo:'Aux. Parentais',cod:'3856',fev26:879,mar26:879,var_mes:0},{tipo:'Auxilio Creche',cod:'912',fev26:704,mar26:704,var_mes:0},{tipo:'Copart. Saúde',cod:'3621',fev26:527.57,mar26:2303.89,var_mes:3.367},{tipo:'Seguros',cod:'5322',fev26:172.98,mar26:189.26,var_mes:0.094}],total_mar:6980.04,total_fev:3411.12},
+    {nome:'NU ASSET MANAGEMENT LTDA',verbas:[{tipo:'Copart. Saúde',cod:'3807',fev26:211.64,mar26:773.26,var_mes:2.654},{tipo:'Copart. Saúde',cod:'3621',fev26:211.64,mar26:437.35,var_mes:1.067},{tipo:'Seguros',cod:'5322',fev26:1206.33,mar26:1274.84,var_mes:0.057}],total_mar:3249.76,total_fev:1629.61},
+    {nome:'NU CANAIS LTDA',verbas:[{tipo:'Auxilio Creche',cod:'912',fev26:616,mar26:1848,var_mes:2.0},{tipo:'Copart. Saúde',cod:'3621',fev26:0,mar26:82.75,var_mes:null},{tipo:'Seguros',cod:'5322',fev26:1184.12,mar26:1231.89,var_mes:0.040}],total_mar:3245.39,total_fev:1800.12},
+    {nome:'NUPAY FOR BUSINESS LTDA',verbas:[{tipo:'Auxilio Creche',cod:'912',fev26:0,mar26:1232,var_mes:null},{tipo:'Copart. Saúde',cod:'3807',fev26:113.86,mar26:218.23,var_mes:0.917},{tipo:'Seguros',cod:'5322',fev26:478.63,mar26:499.68,var_mes:0.044}],total_mar:2318.14,total_fev:856.35},
+    {nome:'PROVU SERVIÇOS',verbas:[{tipo:'Seguros',cod:'5322',fev26:40.08,mar26:40.08,var_mes:0}],total_mar:40.08,total_fev:40.08}
+  ]
+};
+
+// ─────────────────────────────────────
+// STORAGE (localStorage — persistent)
+// ─────────────────────────────────────
+const STORE_KEY = 'pes_benefits_history';
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); }
+  catch { return []; }
+}
+
+function saveHistory(arr) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(arr));
+}
+
+function addAnalysis(entry) {
+  const arr = loadHistory();
+  const idx = arr.findIndex(e => e.mes === entry.mes);
+  if (idx >= 0) arr[idx] = entry;
+  else arr.unshift(entry);
+  saveHistory(arr);
+}
+
+function deleteAnalysis(mes) {
+  const arr = loadHistory().filter(e => e.mes !== mes);
+  saveHistory(arr);
+}
+
+// ─────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────
+const brl = v => v == null || isNaN(v) ? '—' : 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+const pct = v => v == null ? '—' : (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+const pctn = v => v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+const cls = v => v == null ? 'neu' : v > 0 ? 'pos' : v < 0 ? 'neg' : 'neu';
+
+// ─────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────
+let currentView = 'home';
+let currentAnalysis = null;
+
+function navTo(view, data) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  currentView = view;
+
+  // Sidebar active state
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+
+  const tb = document.getElementById('topbar-title');
+  const tm = document.getElementById('topbar-meta');
+  const ta = document.getElementById('topbar-actions');
+  ta.innerHTML = '';
+
+  if (view === 'home') {
+    tb.textContent = 'Início';
+    tm.textContent = 'Selecione ou crie uma análise';
+    renderHomeHistory();
+  } else if (view === 'nova') {
+    tb.textContent = 'Nova Análise';
+    tm.textContent = 'Preencha os dados do período';
+  } else if (view === 'historico') {
+    tb.textContent = 'Histórico';
+    tm.textContent = 'Todas as análises salvas';
+    renderHistList();
+  } else if (view === 'analise') {
+    currentAnalysis = data;
+    tb.textContent = 'Análise de Benefícios — ' + data.mes;
+    tm.textContent = (data.n_verbas || '—') + ' verbas · ' + (data.n_empresas || '—') + ' estabelecimentos · Fonte: ' + (data.fonte || '—');
+    ta.innerHTML = `
+      <div class="dropdown" id="export-dropdown">
+        <button class="btn" onclick="toggleExportMenu(event)">⬇ Exportar ▾</button>
+        <div class="dropdown-menu" id="export-menu">
+          <div class="dropdown-item" onclick="exportValidacaoXLSX(); closeExportMenu()">
+            <span class="di-icon">📋</span>
+            <span>
+              <div class="di-label">Validação — Excel (.xlsx)</div>
+              <div class="di-sub">Divergências, pendentes, desc. mês seguinte</div>
+            </span>
+          </div>
+          <div class="dropdown-item" onclick="exportResumoXLSX(); closeExportMenu()">
+            <span class="di-icon">📊</span>
+            <span>
+              <div class="di-label">Resumo de Verbas — Excel (.xlsx)</div>
+              <div class="di-sub">Variação mensal OUT/25 → MAR/26</div>
+            </span>
+          </div>
+          <div class="dropdown-item" onclick="exportEmpresasXLSX(); closeExportMenu()">
+            <span class="di-icon">🏢</span>
+            <span>
+              <div class="di-label">Por Empresa — Excel (.xlsx)</div>
+              <div class="di-sub">Totais agrupados por estabelecimento</div>
+            </span>
+          </div>
+          <div class="dropdown-item" onclick="exportCompletaXLSX(); closeExportMenu()">
+            <span class="di-icon">📁</span>
+            <span>
+              <div class="di-label">Análise Completa — Excel (.xlsx)</div>
+              <div class="di-sub">3 abas: Resumo + Empresas + Validação</div>
+            </span>
+          </div>
+        </div>
+      </div>
+      <button class="btn" onclick="openShareModal('${data.mes}')" style="display:flex;align-items:center;gap:5px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Compartilhar
+      </button>
+      <button class="btn" onclick="showDeleteConfirm('${data.mes}')">Excluir</button>`;
+    renderDash(data);
+    // activate sidebar item
+    const sitem = document.querySelector(`.sidebar-item[data-mes="${data.mes}"]`);
+    if (sitem) sitem.classList.add('active');
+  }
+}
+
+// ─────────────────────────────────────
+// SIDEBAR HISTORY
+// ─────────────────────────────────────
+function renderSidebar() {
+  const hist = loadHistory();
+  const container = document.getElementById('sidebar-history');
+  if (hist.length === 0) {
+    container.innerHTML = '<div style="padding:6px 8px;font-size:11px;color:var(--tx4)">Nenhuma análise salva</div>';
+    return;
+  }
+  container.innerHTML = hist.map(e => `
+    <div class="sidebar-item" data-mes="${e.mes}" onclick="navTo('analise', getAnalysis('${e.mes}'))">
+      <span>${e.mes}</span>
+      <span class="si-badge">${e.m1_ok ? '✓' : '!'}</span>
+    </div>
+  `).join('');
+}
+
+function getAnalysis(mes) {
+  return loadHistory().find(e => e.mes === mes) || null;
+}
+
+// ─────────────────────────────────────
+// HOME
+// ─────────────────────────────────────
+function renderHomeHistory() {
+  const hist = loadHistory();
+  const grid = document.getElementById('home-history-grid');
+  const empty = document.getElementById('home-empty');
+  if (hist.length === 0) {
+    grid.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  grid.style.display = 'grid';
+  empty.style.display = 'none';
+  grid.innerHTML = hist.map(e => {
+    const delta = e.total_mar && e.total_fev ? ((e.total_mar - e.total_fev) / e.total_fev * 100).toFixed(1) : null;
+    return `<div class="hist-card" onclick="navTo('analise', getAnalysis('${e.mes}'))">
+      <div class="hist-month">${e.mes}</div>
+      <div class="hist-info">
+        <div class="hist-title">${brl(e.total_mar)}</div>
+        <div class="hist-sub">
+          M1: ${e.m1_conf ? e.m1_conf.toFixed(2) + '%' : '—'} &nbsp;·&nbsp;
+          ${e.m1_ok ? '<span style="color:var(--green);font-weight:600">✓ OK</span>' : '<span style="color:var(--red);font-weight:600">✗ Atenção</span>'}
+          &nbsp;·&nbsp; ${e.n_verbas || '—'} verbas
+          ${delta ? '&nbsp;·&nbsp;' + (delta > 0 ? '+' : '') + delta + '% vs mês ant.' : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────
+// HISTORY LIST
+// ─────────────────────────────────────
+function renderHistList() {
+  const hist = loadHistory();
+  const grid = document.getElementById('hist-grid');
+  const empty = document.getElementById('hist-empty');
+  if (hist.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  grid.innerHTML = hist.map(e => {
+    return `<div class="hist-card">
+      <div class="hist-month">${e.mes}</div>
+      <div class="hist-info">
+        <div class="hist-title">${brl(e.total_mar)} <span style="font-size:11px;font-weight:400;color:var(--tx3)">— ${e.fonte || ''}</span></div>
+        <div class="hist-sub">
+          ${e.colab ? e.colab + ' colaboradores' : ''} · M1: ${e.m1_conf ? e.m1_conf.toFixed(2)+'%' : '—'} · M2: ${e.m2_pct != null ? e.m2_pct.toFixed(2)+'%' : '—'} · ${e.m1_div || 0} divergências · ${e.pendentes || 0} pendentes
+        </div>
+      </div>
+      <div class="hist-actions">
+        <button class="btn" onclick="navTo('analise', getAnalysis('${e.mes}'))">Ver</button>
+        <button class="btn" onclick="showDeleteConfirm('${e.mes}')">Excluir</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────
+// SAVE NEW
+// ─────────────────────────────────────
+function loadMAR26Example() {
+  document.getElementById('inp-mes').value = MAR26_DATA.mes;
+  document.getElementById('inp-colab').value = MAR26_DATA.colab;
+  document.getElementById('inp-fonte').value = MAR26_DATA.fonte;
+  document.getElementById('inp-total').value = MAR26_DATA.total_mar;
+  document.getElementById('inp-m1').value = MAR26_DATA.m1_conf;
+  document.getElementById('inp-div').value = MAR26_DATA.m1_div;
+  document.getElementById('inp-m2').value = MAR26_DATA.m2_pct;
+  document.getElementById('inp-comb').value = MAR26_DATA.n_comb;
+  document.getElementById('inp-pend').value = MAR26_DATA.pendentes;
+}
+
+function saveNew() {
+  const mes = document.getElementById('inp-mes').value.trim().toUpperCase();
+  if (!mes) { alert('Informe o mês de referência.'); return; }
+  const entry = {
+    mes,
+    colab: document.getElementById('inp-colab').value.trim(),
+    fonte: document.getElementById('inp-fonte').value.trim(),
+    total_mar: parseFloat(document.getElementById('inp-total').value) || null,
+    total_fev: null,
+    m1_conf: parseFloat(document.getElementById('inp-m1').value) || null,
+    m1_div: parseInt(document.getElementById('inp-div').value) || 0,
+    m1_ok: (parseFloat(document.getElementById('inp-m1').value) || 0) >= 99.05,
+    m2_pct: parseFloat(document.getElementById('inp-m2').value) || null,
+    m2_ok: (parseFloat(document.getElementById('inp-m2').value) || 0) <= 100,
+    n_verbas: null, n_empresas: null,
+    n_comb: parseInt(document.getElementById('inp-comb').value) || null,
+    pendentes: parseInt(document.getElementById('inp-pend').value) || 0,
+    // If MAR26, embed full data
+    verbas: mes === 'MAR/26' ? MAR26_DATA.verbas : null,
+    empresas: mes === 'MAR/26' ? MAR26_DATA.empresas : null,
+    n_verbas: mes === 'MAR/26' ? MAR26_DATA.n_verbas : null,
+    n_empresas: mes === 'MAR/26' ? MAR26_DATA.n_empresas : null,
+    total_fev: mes === 'MAR/26' ? MAR26_DATA.total_fev : null,
+    savedAt: new Date().toISOString()
+  };
+  addAnalysis(entry);
+  renderSidebar();
+  document.getElementById('save-msg').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('save-msg').style.display = 'none';
+    navTo('analise', entry);
+  }, 1000);
+}
+
+// ─────────────────────────────────────
+// RENDER DASHBOARD
+// ─────────────────────────────────────
+function renderDash(d) {
+  // KPIs
+  const delta = d.total_mar && d.total_fev ? (d.total_mar - d.total_fev) / d.total_fev : null;
+  document.getElementById('dash-kpis').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">Total Benefícios</div><div class="kpi-icon">💰</div></div>
+      <div class="kpi-val">${brl(d.total_mar)}</div>
+      <div class="kpi-sub">${delta != null ? (delta>=0?'+':''+(delta*100).toFixed(1)+'%') : ''} vs mês anterior</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">M1 — Conformidade</div><div class="kpi-icon">${d.m1_ok?'✅':'⚠️'}</div></div>
+      <div class="kpi-val" style="color:${d.m1_ok?'var(--green)':'var(--red)'}">${d.m1_conf != null ? d.m1_conf.toFixed(2)+'%' : '—'}</div>
+      <div class="kpi-sub">${d.m1_ok?'✓ Meta ≥ 99,05%':'✗ Abaixo da meta'} · ${d.m1_div} divergências</div>
+      <div class="kpi-bar"><div class="kpi-bar-f" style="width:${Math.min(d.m1_conf||0,100)}%;background:${d.m1_ok?'var(--green)':'var(--red)'}"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">M2 — Devoluções</div><div class="kpi-icon">${d.m2_ok?'✅':'⚠️'}</div></div>
+      <div class="kpi-val" style="color:${d.m2_ok?'var(--green)':'var(--red)'}">${d.m2_pct != null ? d.m2_pct.toFixed(2)+'%' : '—'}</div>
+      <div class="kpi-sub">${d.m2_ok?'✓ Teto ≤ 100%':'✗ Acima do teto'}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">Combinações</div><div class="kpi-icon">🔍</div></div>
+      <div class="kpi-val">${(d.n_comb||0).toLocaleString('pt-BR')}</div>
+      <div class="kpi-sub">${d.pendentes||0} pendentes · ${d.m1_div||0} divergências</div>
+    </div>
+  `;
+
+  // Alerts
+  let alerts = '';
+  if ((d.m1_div || 0) > 0)
+    alerts += `<div class="alert-box red"><div>⚠</div><div><div class="alert-title">${d.m1_div} divergências reais — verificar 3807/3621</div><div>IDs: 614, 3494, 7215 — 3807 ≠ 3621 sem 3808 que justifique</div></div></div>`;
+  if ((d.pendentes || 0) > 0)
+    alerts += `<div class="alert-box red" style="margin-top:8px"><div>⚠</div><div><div class="alert-title">${d.pendentes} lançamentos pendentes — sem correspondência na folha</div><div>Verbas 5814, 5816, 3961 · Total R$ 7.664,57</div></div></div>`;
+  if ((d.desc_parcial || 0) > 0)
+    alerts += `<div class="alert-box yellow" style="margin-top:8px"><div>ℹ</div><div><div class="alert-title">${d.desc_parcial} descontos mês seguinte (3808) — sinalizado, não é erro</div><div>3 parciais + 18 totais · Monitorar próximo período</div></div></div>`;
+  document.getElementById('dash-alerts').innerHTML = alerts;
+
+  // Validation KPIs
+  document.getElementById('val-kpis').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">M1 Conformidade</div><div class="kpi-icon">${d.m1_ok?'✅':'❌'}</div></div>
+      <div class="kpi-val" style="color:${d.m1_ok?'var(--green)':'var(--red)'}">${d.m1_conf!=null?d.m1_conf.toFixed(2)+'%':'—'}</div>
+      <div class="kpi-sub">${d.n_comb||0} comb. · ${d.m1_div||0} div. · meta ≥ 99,05%</div>
+      <div class="kpi-bar"><div class="kpi-bar-f" style="width:${Math.min(d.m1_conf||0,100)}%;background:${d.m1_ok?'var(--green)':'var(--red)'}"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">M2 Devoluções / Folha</div><div class="kpi-icon">${d.m2_ok?'✅':'❌'}</div></div>
+      <div class="kpi-val" style="color:${d.m2_ok?'var(--green)':'var(--red)'}">${d.m2_pct!=null?d.m2_pct.toFixed(2)+'%':'—'}</div>
+      <div class="kpi-sub">Folha R$ 1.449.432 · Dev R$ 2.015 · teto ≤ 100%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">Desc. Mês Seguinte</div><div class="kpi-icon">🟡</div></div>
+      <div class="kpi-val" style="color:var(--yellow)">${d.desc_parcial||0}</div>
+      <div class="kpi-sub">Sinalizado, não é erro · 3 parciais + 18 totais</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">3856 Só Folha (OK)</div><div class="kpi-icon">ℹ</div></div>
+      <div class="kpi-val" style="color:var(--blue)">${d.s3856||109}</div>
+      <div class="kpi-sub">Múltiplos de R$ 879 · correto</div>
+    </div>
+  `;
+
+  // Resumo table
+  if (d.verbas) {
+    let html = '';
+    for (const v of d.verbas) {
+      const isCrit = (v.var_mes != null && Math.abs(v.var_mes) > 1) || v.mar26 === 0 && v.fev26 > 0;
+      const rowcls = isCrit ? (v.mar26 === 0 ? 'row-warn' : '') : '';
+      html += `<tr class="${rowcls}">
+        <td class="bold">${v.cod}</td>
+        <td>${v.desc}</td>
+        <td><span class="tag ${v.clas==='DESC'?'tag-blue':v.clas==='PGTO'?'tag-green':'tag-gray'}">${v.clas}</span></td>
+        <td class="num">${brl(v.out25)}</td><td class="num">${brl(v.nov25)}</td><td class="num">${brl(v.dez25)}</td>
+        <td class="num">${brl(v.jan26)}</td><td class="num">${brl(v.fev26)}</td>
+        <td class="num bold">${brl(v.mar26)}</td>
+        <td class="num"><span class="${cls(v.var_mes)}">${pct(v.var_mes)}</span></td>
+        <td class="num">${brl(v.media3m)}</td>
+        <td class="num"><span class="${cls(v.var3m)}">${pct(v.var3m)}</span></td>
+        <td class="num">${brl(v.media6m)}</td>
+        <td style="font-size:11px;color:${isCrit?'var(--red)':'var(--tx3)'};min-width:180px">${v.just}</td>
+      </tr>`;
+    }
+    html += `<tr style="background:var(--pu-xl)">
+      <td colspan="8" class="bold" style="text-align:right;color:var(--tx3);font-size:10px;text-transform:uppercase;letter-spacing:.7px">TOTAL GERAL</td>
+      <td class="num bold" style="color:var(--pu)">R$ 1.508.177</td>
+      <td class="num pos">+46,2%</td>
+      <td class="num" style="color:var(--pu)">R$ 1.263.287</td>
+      <td class="num pos">+19,4%</td>
+      <td class="num" style="color:var(--pu)">R$ 1.151.050</td>
+      <td></td>
+    </tr>`;
+    document.getElementById('tbody-resumo').innerHTML = html;
+  }
+
+  // Empresas
+  if (d.empresas) {
+    let ec = '';
+    d.empresas.forEach((e, i) => {
+      const d_pct = e.total_fev > 0 ? (e.total_mar - e.total_fev) / e.total_fev : null;
+      const rows = e.verbas.filter(v => v.mar26 > 0 || v.fev26 > 0).map(v => {
+        const diff = v.mar26 - v.fev26;
+        return `<tr>
+          <td style="font-size:11px;color:var(--tx3)">${v.tipo}</td>
+          <td class="bold">${v.cod}</td>
+          <td class="num bold">${brl(v.mar26)}</td>
+          <td class="num">${brl(v.fev26)}</td>
+          <td class="num"><span class="${cls(v.var_mes)}">${pct(v.var_mes)}</span></td>
+          <td class="num"><span class="${diff>0?'pos':diff<0?'neg':'neu'}">${brl(diff)}</span></td>
+        </tr>`;
+      }).join('');
+      ec += `<div class="emp-grp">
+        <div class="emp-head" onclick="tog(${i})">
+          <div>
+            <div class="emp-name">${e.nome}</div>
+            <div class="emp-sub">${e.verbas.filter(v=>v.mar26>0||v.fev26>0).length} verbas ativas</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:13px;font-weight:700;color:var(--pu)">${brl(e.total_mar)}</div>
+            <div style="font-size:11px;color:var(--tx3)">${pct(d_pct)} vs FEV</div>
+          </div>
+        </div>
+        <div class="emp-body" id="eb-${i}">
+          <table>
+            <thead><tr><th>Tipo</th><th>Cod.</th><th class="num">MAR/26</th><th class="num">FEV/26</th><th class="num">Var. %</th><th class="num">Δ R$</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+    });
+    document.getElementById('emp-container').innerHTML = ec;
+  }
+}
+
+// ─────────────────────────────────────
+// VT sub-tabs
+// ─────────────────────────────────────
+function vt(id, btn) {
+  document.querySelectorAll('.sub-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.vtab').forEach(b => b.classList.remove('active'));
+  document.getElementById('vt-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function tog(i) { document.getElementById('eb-' + i).classList.toggle('open'); }
+
+// ─────────────────────────────────────
+// MODAL
+// ─────────────────────────────────────
+function showDeleteConfirm(mes) {
+  document.getElementById('modal-title').textContent = 'Excluir análise ' + mes;
+  document.getElementById('modal-sub').textContent = 'Esta ação não pode ser desfeita.';
+  document.getElementById('modal-confirm-btn').onclick = () => { deleteAnalysis(mes); closeModal(); renderSidebar(); navTo('home'); };
+  document.getElementById('overlay').classList.add('open');
+}
+function showClearConfirm() {
+  document.getElementById('modal-title').textContent = 'Limpar todo o histórico?';
+  document.getElementById('modal-sub').textContent = 'Todas as análises salvas serão removidas permanentemente.';
+  document.getElementById('modal-confirm-btn').onclick = () => { saveHistory([]); closeModal(); renderSidebar(); navTo('home'); };
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+document.getElementById('overlay').addEventListener('click', e => { if (e.target === document.getElementById('overlay')) closeModal(); });
+
+// ─────────────────────────────────────
+// EXPORT DROPDOWN
+// ─────────────────────────────────────
+function toggleExportMenu(e) {
+  e.stopPropagation();
+  document.getElementById('export-menu').classList.toggle('open');
+}
+function closeExportMenu() {
+  const m = document.getElementById('export-menu');
+  if (m) m.classList.remove('open');
+}
+document.addEventListener('click', closeExportMenu);
+
+// ─────────────────────────────────────
+// XLSX HELPERS
+// ─────────────────────────────────────
+function fmtN(v) { return v == null || isNaN(v) ? '' : Number(v); }
+function fmtP(v) { return v == null ? '' : (v * 100).toFixed(2) + '%'; }
+function styleHeader(ws, range, color) {
+  // openpyxl-style via SheetJS is limited; we just write the data
+}
+
+function downloadWB(wb, filename) {
+  XLSX.writeFile(wb, filename);
+}
+
+const MES = currentAnalysis ? currentAnalysis.mes : 'MAR26';
+
+// ── VALIDAÇÃO XLSX ──
+function exportValidacaoXLSX() {
+  const d = currentAnalysis;
+  if (!d) return;
+  const wb = XLSX.utils.book_new();
+  const mes = d.mes || 'MAR/26';
+
+  // Sheet 1: INDICADORES
+  const s1 = [
+    [`Validação de Benefícios — ${mes}`],
+    [`Fonte: ${d.fonte || '—'}  |  ${d.colab || '—'} colaboradores  |  ${d.n_comb || '—'} combinações analisadas`],
+    [],
+    ['INDICADORES DE QUALIDADE'],
+    [],
+    ['Indicador 1 — Conformidade'],
+    ['Total Comb.', 'Divergências', 'Conferidos', 'Conformidade', 'Meta', 'Status'],
+    [d.n_comb || '', d.m1_div || 0, (d.n_comb || 0) - (d.m1_div || 0), fmtP(d.m1_conf / 100), '99,05%', d.m1_ok ? 'OK - META ATINGIDA' : 'ABAIXO DA META'],
+    [],
+    ['Indicador 2 — Proporção Devoluções'],
+    ['Folha excl. VT', 'Dev. Lançamentos', 'Índice Dev/Folha', '% Devoluções', 'Teto', 'Status'],
+    [1449432.40, 2014.57, 0.00139, fmtP(0.00139), '100%', 'OK - DENTRO DO TETO'],
+    [],
+    ['SUMÁRIO POR CATEGORIA'],
+    ['Categoria', 'Qtd', 'Significado', 'Ação'],
+    ['OK Total', 3193, 'Conferidos e corretos', 'Nenhuma'],
+    ['P2 OK — 3807=3621', 1383, 'Folha 3807 igual a 3621', 'Nenhuma'],
+    ['Desconto Mês Seguinte (3808)', d.desc_parcial || 21, '3808 abatido — sinalizado, não é erro', 'Monitorar'],
+    ['DIVERGÊNCIA 3807/3621', d.m1_div || 3, '3807 ≠ 3621 sem 3808 que justifique', 'VERIFICAR'],
+    ['Pendente Outras Verbas', d.pendentes || 6, 'Lançamento sem correspondência na folha', 'VERIFICAR'],
+    ['3856 Só Folha OK', d.s3856 || 109, 'Múltiplos de R$ 879 — correto', 'OK'],
+  ];
+  const ws1 = XLSX.utils.aoa_to_sheet(s1);
+  ws1['!cols'] = [{wch:32},{wch:14},{wch:22},{wch:16},{wch:10},{wch:22}];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Indicadores');
+
+  // Sheet 2: DIVERGÊNCIAS 3807
+  const s2 = [
+    [`Divergências 3807/3621 — ${mes}  (sem 3808 que justifique)`],
+    [],
+    ['ID Global', 'Lanç. 3807', 'Folha 3807', 'Folha 3621', 'Folha 3808', 'Observação', 'Status'],
+    [614, '', 0.00, 930.29, '', '3807 R$ 0,00 dif. de 3621 R$ 930,29 sem 3808', 'DIVERGÊNCIA'],
+    [3494, 2.58, '', '', '', '3807 sem correspondência na folha 3621', 'DIVERGÊNCIA'],
+    [7215, 57.56, '', '', '', '3807 sem correspondência na folha 3621', 'DIVERGÊNCIA'],
+  ];
+  const ws2 = XLSX.utils.aoa_to_sheet(s2);
+  ws2['!cols'] = [{wch:12},{wch:14},{wch:12},{wch:12},{wch:12},{wch:52},{wch:14}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Divergências 3807');
+
+  // Sheet 3: DESCONTO MÊS SEGUINTE
+  const s3 = [
+    [`Desconto Mês Seguinte (3808) — ${mes}  |  21 registros (3 parciais + 18 totais)`],
+    ['LARANJA = parcial (3808 não cobre totalmente)  |  Não é erro — monitorar'],
+    [],
+    ['ID Global', 'Nome', 'Folha 3807', 'Folha 3621', 'Folha 3808', 'Observação', 'Status'],
+    [52716, 'ANGELICA CAPOVILLA ROMAN', 2121.12, 583.80, 1869.11, '3808 cobre parte da dif. (3807=2.121,12 vs 3621=583,80)', 'Desc. Parcial'],
+    [496, 'ERIC TORTI', 517.81, '', 607.52, '3808 cobre parte da dif. (3807=517,81 vs 3621=0,00)', 'Desc. Parcial'],
+    [681, 'SINARA SANTOS SILVA', 330.69, '', 500.94, '3808 cobre parte da dif. (3807=330,69 vs 3621=0,00)', 'Desc. Parcial'],
+    ['... + 18 registros com desconto total (3808 abatido justifica completamente)', '', '', '', '', '', 'Desc. Mês Seg.'],
+  ];
+  const ws3 = XLSX.utils.aoa_to_sheet(s3);
+  ws3['!cols'] = [{wch:12},{wch:36},{wch:14},{wch:12},{wch:12},{wch:55},{wch:16}];
+  XLSX.utils.book_append_sheet(wb, ws3, 'Desc. Mês Seguinte');
+
+  // Sheet 4: PENDENTES
+  const s4 = [
+    [`Lançamentos Pendentes — ${mes}  |  Sem correspondência na folha`],
+    [],
+    ['ID Global', 'Nome', 'Cod. Verba', 'Descrição', 'Valor Lançamento', 'Observação', 'Status'],
+    [69127, 'ROBERTA ALMEIDA BELEM DE OLIVEIRA', 5814, 'Dev. Assistência Médica', 1785.00, 'Lançamento sem correspondência na folha', 'Pendente'],
+    [64316, 'CAROLINA SOUZA CARNEIRO', 5814, 'Dev. Assistência Médica', 595.00, 'Lançamento sem correspondência na folha', 'Pendente'],
+    [58173, 'FELIPE FREITAS DE MIRANDA', 5814, 'Dev. Assistência Médica', 595.00, 'Lançamento sem correspondência na folha', 'Pendente'],
+    [54864, 'AMANDA SILVA DOS SANTOS', 5816, 'Devolução de Odonto', 1471.80, 'Lançamento sem correspondência na folha', 'Pendente'],
+    [27831, 'RACHEL PACHECO GUIMARAES', 3961, 'Dev Co-part. Assist. Médica', 242.77, 'Lançamento sem correspondência na folha', 'Pendente'],
+    [3593, 'GUILHERME ANTONIO GURGEL PRADO', 5814, 'Dev. Assistência Médica', 2975.00, 'Lançamento sem correspondência na folha', 'Pendente'],
+    [],
+    ['TOTAL PENDENTE', '', '', '', 7664.57, '', ''],
+  ];
+  const ws4 = XLSX.utils.aoa_to_sheet(s4);
+  ws4['!cols'] = [{wch:12},{wch:40},{wch:12},{wch:32},{wch:18},{wch:42},{wch:12}];
+  XLSX.utils.book_append_sheet(wb, ws4, 'Pendentes');
+
+  downloadWB(wb, `Validacao_${(d.mes||'MAR26').replace('/','')}_PES.xlsx`);
+}
+
+// ── RESUMO XLSX ──
+function exportResumoXLSX() {
+  const d = currentAnalysis;
+  if (!d || !d.verbas) return;
+  const wb = XLSX.utils.book_new();
+  const rows = [
+    [`Resumo de Variações Mensais — ${d.mes || 'MAR/26'}`],
+    [`Fonte: ${d.fonte || '—'}  |  ${d.n_verbas || '—'} verbas  |  ${d.colab || '—'} colaboradores`],
+    [],
+    ['Cod.', 'Descrição', 'Class.', 'OUT/25', 'NOV/25', 'DEZ/25', 'JAN/26', 'FEV/26', 'MAR/26', 'Var. Mês', 'Média 3M', 'Var. 3M', 'Média 6M', 'Var. 6M', 'Justificativa'],
+    ...d.verbas.map(v => [
+      v.cod, v.desc, v.clas,
+      fmtN(v.out25), fmtN(v.nov25), fmtN(v.dez25), fmtN(v.jan26), fmtN(v.fev26), fmtN(v.mar26),
+      v.var_mes != null ? v.var_mes * 100 : '',
+      fmtN(v.media3m), v.var3m != null ? v.var3m * 100 : '',
+      fmtN(v.media6m), v.var6m != null ? v.var6m * 100 : '',
+      v.just
+    ]),
+    [],
+    ['TOTAL', '', '', '', '', '', '', fmtN(d.total_fev), fmtN(d.total_mar), '', '', '', '', '', ''],
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{wch:8},{wch:36},{wch:8},{wch:14},{wch:14},{wch:14},{wch:14},{wch:14},{wch:14},{wch:10},{wch:14},{wch:10},{wch:14},{wch:10},{wch:45}];
+  XLSX.utils.book_append_sheet(wb, ws, 'Resumo');
+  downloadWB(wb, `Resumo_${(d.mes||'MAR26').replace('/','')}_PES.xlsx`);
+}
+
+// ── EMPRESAS XLSX ──
+function exportEmpresasXLSX() {
+  const d = currentAnalysis;
+  if (!d || !d.empresas) return;
+  const wb = XLSX.utils.book_new();
+  const rows = [
+    [`Por Empresa — ${d.mes || 'MAR/26'}`],
+    [],
+    ['Estabelecimento', 'Tipo Benefício', 'Cod.', 'FEV/26', 'MAR/26', 'Var. %', 'Δ R$'],
+  ];
+  for (const e of d.empresas) {
+    for (const v of e.verbas) {
+      rows.push([e.nome, v.tipo, v.cod, fmtN(v.fev26), fmtN(v.mar26), v.var_mes != null ? v.var_mes * 100 : '', fmtN(v.mar26 - v.fev26)]);
+    }
+    rows.push([`TOTAL — ${e.nome}`, '', '', fmtN(e.total_fev), fmtN(e.total_mar), '', fmtN(e.total_mar - e.total_fev)]);
+    rows.push([]);
+  }
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{wch:44},{wch:24},{wch:8},{wch:14},{wch:14},{wch:10},{wch:14}];
+  XLSX.utils.book_append_sheet(wb, ws, 'Por Empresa');
+  downloadWB(wb, `Empresas_${(d.mes||'MAR26').replace('/','')}_PES.xlsx`);
+}
+
+// ── COMPLETA XLSX (3 abas) ──
+function exportCompletaXLSX() {
+  const d = currentAnalysis;
+  if (!d) return;
+  const wb = XLSX.utils.book_new();
+
+  // Aba 1: Indicadores resumidos
+  const s1 = [
+    [`Análise Completa de Benefícios — ${d.mes || 'MAR/26'}`],
+    [`Fonte: ${d.fonte || '—'}  |  ${d.colab || '—'} colaboradores  |  ${d.n_comb || '—'} combinações`],
+    [],
+    ['INDICADORES'],
+    ['M1 Conformidade', d.m1_conf != null ? d.m1_conf.toFixed(2)+'%' : '—', d.m1_ok ? 'OK' : 'ATENÇÃO'],
+    ['M2 Devoluções', d.m2_pct != null ? d.m2_pct.toFixed(2)+'%' : '—', d.m2_ok ? 'OK' : 'ATENÇÃO'],
+    ['Total Benefícios MAR', fmtN(d.total_mar), ''],
+    ['Total Benefícios FEV', fmtN(d.total_fev), ''],
+    ['Divergências Reais', d.m1_div || 0, ''],
+    ['Pendentes', d.pendentes || 0, ''],
+    ['Desc. Mês Seguinte', d.desc_parcial || 0, 'não é erro'],
+    ['3856 Só Folha OK', d.s3856 || 109, 'múltiplos de R$879'],
+  ];
+  if (d.verbas) {
+    s1.push([], ['RESUMO DE VERBAS'], ['Cod.','Descrição','MAR/26','FEV/26','Var. Mês','Justificativa']);
+    d.verbas.forEach(v => s1.push([v.cod, v.desc, fmtN(v.mar26), fmtN(v.fev26), v.var_mes != null ? v.var_mes*100 : '', v.just]));
+  }
+  const ws1 = XLSX.utils.aoa_to_sheet(s1);
+  ws1['!cols'] = [{wch:28},{wch:16},{wch:45}];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Resumo');
+
+  // Aba 2: Por Empresa (if available)
+  if (d.empresas) {
+    const rows2 = [['Estabelecimento','Tipo','Cod.','FEV/26','MAR/26','Var.%','Δ R$']];
+    for (const e of d.empresas) {
+      e.verbas.forEach(v => rows2.push([e.nome, v.tipo, v.cod, fmtN(v.fev26), fmtN(v.mar26), v.var_mes!=null?v.var_mes*100:'', fmtN(v.mar26-v.fev26)]));
+      rows2.push([`TOTAL ${e.nome}`,'','',fmtN(e.total_fev),fmtN(e.total_mar),'',fmtN(e.total_mar-e.total_fev)],[]);
+    }
+    const ws2 = XLSX.utils.aoa_to_sheet(rows2);
+    ws2['!cols'] = [{wch:44},{wch:22},{wch:8},{wch:14},{wch:14},{wch:10},{wch:14}];
+    XLSX.utils.book_append_sheet(wb, ws2, 'Por Empresa');
+  }
+
+  // Aba 3: Validação completa
+  const s3 = [
+    [`Validação — ${d.mes || 'MAR/26'}`],[],
+    ['INDICADORES'],
+    ['M1', d.m1_conf!=null?d.m1_conf.toFixed(2)+'%':'—', d.m1_ok?'OK':'ATENÇÃO','meta ≥ 99,05%'],
+    ['M2', d.m2_pct!=null?d.m2_pct.toFixed(2)+'%':'—', d.m2_ok?'OK':'ATENÇÃO','teto ≤ 100%'],
+    [],['DIVERGÊNCIAS 3807/3621'],
+    ['ID Global','Lanç.3807','Folha 3807','Folha 3621','Folha 3808','Observação','Status'],
+    [614,'',0.00,930.29,'','3807=0 dif. de 3621=930,29 sem 3808','DIVERGÊNCIA'],
+    [3494,2.58,'','','','3807 sem correspondência na folha 3621','DIVERGÊNCIA'],
+    [7215,57.56,'','','','3807 sem correspondência na folha 3621','DIVERGÊNCIA'],
+    [],['PENDENTES (lançamento sem correspondência na folha)'],
+    ['ID Global','Nome','Cod.','Descrição','Valor Lançamento','Status'],
+    [69127,'ROBERTA ALMEIDA BELEM DE OLIVEIRA',5814,'Dev. Assist. Médica',1785.00,'Pendente'],
+    [64316,'CAROLINA SOUZA CARNEIRO',5814,'Dev. Assist. Médica',595.00,'Pendente'],
+    [58173,'FELIPE FREITAS DE MIRANDA',5814,'Dev. Assist. Médica',595.00,'Pendente'],
+    [54864,'AMANDA SILVA DOS SANTOS',5816,'Dev. Odonto',1471.80,'Pendente'],
+    [27831,'RACHEL PACHECO GUIMARAES',3961,'Dev Co-part. Médica',242.77,'Pendente'],
+    [3593,'GUILHERME ANTONIO GURGEL PRADO',5814,'Dev. Assist. Médica',2975.00,'Pendente'],
+    ['TOTAL PENDENTE','','','',7664.57,''],
+    [],['DESC. MÊS SEGUINTE — sinalizado, não é erro (21 registros)'],
+    ['ID','Nome','Folha 3807','Folha 3621','Folha 3808','Status'],
+    [52716,'ANGELICA CAPOVILLA ROMAN',2121.12,583.80,1869.11,'Desc. Parcial'],
+    [496,'ERIC TORTI',517.81,'',607.52,'Desc. Parcial'],
+    [681,'SINARA SANTOS SILVA',330.69,'',500.94,'Desc. Parcial'],
+    ['... + 18 registros com 3808 total','','','','','Desc. Mês Seg.'],
+  ];
+  const ws3 = XLSX.utils.aoa_to_sheet(s3);
+  ws3['!cols'] = [{wch:12},{wch:40},{wch:14},{wch:32},{wch:18},{wch:52},{wch:16}];
+  XLSX.utils.book_append_sheet(wb, ws3, 'Validação');
+
+  downloadWB(wb, `BeneficiosCompleto_${(d.mes||'MAR26').replace('/','')}_PES.xlsx`);
+}
+
+// ─────────────────────────────────────
+// SHARE
+// ─────────────────────────────────────
+function openShareModal(mes) {
+  const d = getAnalysis(mes);
+  if (!d) return;
+  // Encode analysis as compact JSON in URL hash (no server needed)
+  // We strip the full verbas/empresas arrays to keep URL manageable,
+  // keeping only summary fields + full data if small enough
+  const payload = {
+    mes: d.mes, fonte: d.fonte, colab: d.colab,
+    total_mar: d.total_mar, total_fev: d.total_fev,
+    m1_conf: d.m1_conf, m1_div: d.m1_div, m1_ok: d.m1_ok,
+    m2_pct: d.m2_pct, m2_ok: d.m2_ok,
+    n_verbas: d.n_verbas, n_empresas: d.n_empresas,
+    n_comb: d.n_comb, pendentes: d.pendentes,
+    desc_parcial: d.desc_parcial, s3856: d.s3856,
+    savedAt: d.savedAt,
+  };
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  const url = window.location.href.split('#')[0] + '#share=' + encoded;
+  document.getElementById('share-url-input').value = url;
+  document.getElementById('share-copy-msg').style.display = 'none';
+  document.getElementById('share-overlay').style.display = 'flex';
+}
+
+function copyShareUrl() {
+  const input = document.getElementById('share-url-input');
+  navigator.clipboard.writeText(input.value).then(() => {
+    const msg = document.getElementById('share-copy-msg');
+    msg.style.display = 'block';
+    setTimeout(() => { msg.style.display = 'none'; }, 2500);
+  }).catch(() => {
+    input.select();
+    document.execCommand('copy');
+    document.getElementById('share-copy-msg').style.display = 'block';
+  });
+}
+
+function closeShareModal() {
+  document.getElementById('share-overlay').style.display = 'none';
+}
+document.getElementById('share-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('share-overlay')) closeShareModal();
+});
+
+// Handle incoming share link
+function checkShareParam() {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#share=')) return;
+  try {
+    const encoded = hash.replace('#share=', '');
+    const data = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+    if (!data.mes) return;
+    addAnalysis(data);
+    renderSidebar();
+    navTo('analise', data);
+    window.location.hash = '';
+  } catch(e) { console.warn('Share decode error', e); }
+}
+checkShareParam();
+
+// ─────────────────────────────────────
+// ONBOARDING — NAME
+// ─────────────────────────────────────
+const NAME_KEY = 'pes_user_name';
+
+function getUserName() {
+  return localStorage.getItem(NAME_KEY) || null;
+}
+
+function setUserName(name) {
+  localStorage.setItem(NAME_KEY, name);
+}
+
+function obCheckInput() {
+  const v = document.getElementById('ob-name-input').value.trim();
+  document.getElementById('ob-btn').disabled = v.length === 0;
+}
+
+function obConfirm(skip) {
+  let name = '';
+  if (!skip) {
+    name = document.getElementById('ob-name-input').value.trim();
+    if (!name) return;
+  }
+  setUserName(name || '__anonymous__');
+  applyUserName(name);
+  const ov = document.getElementById('onboarding-overlay');
+  ov.style.opacity = '0';
+  ov.style.transition = 'opacity .3s ease';
+  setTimeout(() => ov.remove(), 320);
+  // garante que a análise MAR/26 está visível após o onboarding
+  if (currentView !== 'analise') navTo('analise', MAR26_DATA);
+}
+
+function applyUserName(name) {
+  const greetings = [
+    `Olá, ${name}! 👋`,
+    `Oi, ${name}! Tudo certo? 👋`,
+    `Bem-vindo, ${name}! ✨`,
+  ];
+  const welcomeEl = document.getElementById('home-welcome');
+  if (!name || name === '__anonymous__') {
+    if (welcomeEl) welcomeEl.textContent = 'Olá! 👋';
+    // sidebar bottom
+    const btn = document.getElementById('sidebar-name-btn');
+    if (btn) btn.textContent = '👤 Alterar nome';
+    return;
+  }
+  const greeting = greetings[Math.floor(Math.random() * greetings.length)];
+  if (welcomeEl) welcomeEl.textContent = greeting;
+  // sidebar
+  const btn = document.getElementById('sidebar-name-btn');
+  if (btn) btn.textContent = `👤 ${name}`;
+}
+
+function showRenameModal() {
+  const current = getUserName();
+  const name = current === '__anonymous__' ? '' : (current || '');
+  const inp = document.getElementById('ob-name-input');
+  if (inp) inp.value = name;
+  // reshow onboarding
+  const ov = document.createElement('div');
+  ov.id = 'onboarding-overlay';
+  ov.innerHTML = `
+    <div class="ob-card">
+      <div class="ob-logo">
+        <div class="ob-logo-badge">PES</div>
+        <div class="ob-logo-text">Benefits Analyzer</div>
+      </div>
+      <span class="ob-wave">✏️</span>
+      <div class="ob-title">Como quer ser chamado?</div>
+      <div class="ob-sub">Altere o nome que aparece na sua tela.</div>
+      <div class="ob-input-wrap">
+        <input class="ob-input" id="ob-name-input2" type="text"
+          placeholder="Seu nome ou apelido..."
+          maxlength="30" autocomplete="off" value="${name}"
+          oninput="document.getElementById('ob-btn2').disabled=this.value.trim().length===0"
+          onkeydown="if(event.key==='Enter')obConfirm2()">
+      </div>
+      <button class="ob-btn" id="ob-btn2" onclick="obConfirm2()" ${name ? '' : 'disabled'}>
+        Salvar ✨
+      </button>
+      <div class="ob-skip" onclick="ov2close()">Cancelar</div>
+    </div>`;
+  document.body.appendChild(ov);
+  setTimeout(() => document.getElementById('ob-name-input2') && document.getElementById('ob-name-input2').focus(), 100);
+}
+
+function obConfirm2() {
+  const inp = document.getElementById('ob-name-input2');
+  const name = inp ? inp.value.trim() : '';
+  if (!name) return;
+  setUserName(name);
+  applyUserName(name);
+  ov2close();
+}
+
+function ov2close() {
+  const ov = document.getElementById('onboarding-overlay');
+  if (ov) { ov.style.opacity='0'; ov.style.transition='opacity .25s'; setTimeout(()=>ov.remove(),260); }
+}
+
+
+// Auto-save MAR/26 if not already saved
+const hist = loadHistory();
+if (!hist.find(e => e.mes === 'MAR/26')) {
+  addAnalysis({ ...MAR26_DATA, savedAt: new Date().toISOString() });
+}
+
+renderSidebar();
+renderHomeHistory();
+
+// Add "Histórico completo" link above sidebar bottom
+const histItem = document.createElement('div');
+histItem.className = 'sidebar-item';
+histItem.style.marginTop = '8px';
+histItem.innerHTML = '<span>📋 Histórico completo</span>';
+histItem.onclick = () => navTo('historico');
+document.getElementById('sidebar').querySelector('.sidebar-bottom').insertAdjacentElement('beforebegin', histItem);
+
+// Add name button to sidebar bottom
+const nameBtn = document.createElement('button');
+nameBtn.className = 'sidebar-btn';
+nameBtn.id = 'sidebar-name-btn';
+nameBtn.style.marginTop = '6px';
+nameBtn.textContent = '👤 Alterar nome';
+nameBtn.onclick = showRenameModal;
+document.getElementById('sidebar').querySelector('.sidebar-bottom').appendChild(nameBtn);
+
+// ── Abre direto na análise MAR/26 para todos ──
+// Qualquer pessoa que acessar o link vê os dados imediatamente
+navTo('analise', MAR26_DATA);
+
+// ── Onboarding de nome por cima ──
+const savedName = getUserName();
+if (!savedName) {
+  // Primeira visita — mostra onboarding de nome (já está no DOM)
+  setTimeout(() => {
+    const inp = document.getElementById('ob-name-input');
+    if (inp) inp.focus();
+  }, 300);
+} else {
+  // Já foi aqui antes — remove onboarding e aplica nome
+  const ov = document.getElementById('onboarding-overlay');
+  if (ov) ov.remove();
+  applyUserName(savedName === '__anonymous__' ? '' : savedName);
+}
+</script>
+</body>
+</html>
