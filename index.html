@@ -392,6 +392,92 @@ tr:hover td { background: #FAFBFC; }
 .sub-pane { display: none; flex-direction: column; gap: 16px; padding-top: 4px; }
 .sub-pane.active { display: flex; }
 
+/* ── REVISAR PANEL ── */
+#revisar-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.25);
+  z-index: 300;
+  display: none;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 70px 20px 20px;
+}
+#revisar-overlay.open { display: flex; }
+#revisar-panel {
+  background: var(--bg2);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  width: 360px;
+  max-height: calc(100vh - 100px);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0,0,0,.14);
+  animation: rpSlide .18s ease;
+}
+@keyframes rpSlide {
+  from { opacity:0; transform: translateX(16px); }
+  to   { opacity:1; transform: translateX(0); }
+}
+.rp-head {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--bd);
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.rp-title { font-size: 13px; font-weight: 700; color: var(--tx); }
+.rp-sub   { font-size: 11px; color: var(--tx3); margin-top: 2px; }
+.rp-close {
+  width: 26px; height: 26px; border-radius: 6px;
+  border: 1px solid var(--bd2); background: var(--bg3);
+  font-size: 12px; cursor: pointer; color: var(--tx3);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all .12s;
+}
+.rp-close:hover { background: var(--bg4); color: var(--tx); }
+.rp-body { padding: 12px 14px; overflow-y: auto; flex: 1; }
+.rp-selall {
+  font-size: 11px; color: var(--pu); cursor: pointer;
+  margin-bottom: 10px; display: inline-block;
+}
+.rp-selall:hover { text-decoration: underline; }
+.rp-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 7px;
+  cursor: pointer; transition: background .1s;
+  margin-bottom: 3px;
+}
+.rp-item:hover { background: var(--bg3); }
+.rp-item input[type="checkbox"] {
+  width: 15px; height: 15px;
+  accent-color: var(--yellow); cursor: pointer; flex-shrink: 0;
+}
+.rp-item-label { flex: 1; font-size: 12px; color: var(--tx); }
+.rp-item-cod { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--tx4); margin-right: 4px; }
+.rp-item-var { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; }
+.rp-foot {
+  padding: 12px 14px;
+  border-top: 1px solid var(--bd);
+  display: flex; gap: 8px;
+}
+
+/* Highlighted verba rows */
+tr.row-marcada td { background: #FFFDF0 !important; }
+tr.row-marcada td:first-child {
+  border-left: 3px solid var(--yellow-bd);
+}
+tr.row-marcada .bold:first-child::before {
+  content: '⚑ ';
+  color: var(--yellow);
+}
+
+/* Badge counter no botão Revisar */
+.revisar-cnt {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--yellow-bd); color: #5a3e00;
+  font-size: 10px; font-weight: 700;
+  width: 16px; height: 16px; border-radius: 50%;
+  margin-left: 4px;
+}
+
 /* ── EMPTY STATE ── */
 .empty { text-align: center; padding: 60px 20px; color: var(--tx3); }
 .empty-icon { font-size: 36px; margin-bottom: 12px; }
@@ -452,7 +538,38 @@ tr:hover td { background: #FAFBFC; }
 .dropdown-item .di-label { flex: 1; }
 .dropdown-item .di-sub { font-size: 10px; color: var(--tx3); font-weight: 400; }
 
-/* animations */
+/* ── UPLOAD DROP ZONE ── */
+.drop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 4px; }
+.drop-zone {
+  border: 2px dashed var(--bd2); border-radius: 10px;
+  padding: 24px 16px; text-align: center; cursor: pointer;
+  transition: all .18s; background: var(--bg); position: relative;
+}
+.drop-zone:hover { border-color: var(--pu); background: var(--pu-xl); }
+.drop-zone.ready { border-color: var(--green); border-style: solid; background: var(--green-bg); }
+.drop-zone input[type=file] { display: none; }
+.drop-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+.drop-label { font-size: 12px; font-weight: 600; color: var(--tx2); margin-bottom: 3px; }
+.drop-hint { font-size: 10px; color: var(--tx4); }
+.drop-fname { font-size: 10px; color: var(--green); margin-top: 5px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+/* ── STATUS BADGE ── */
+.status-badge { display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace; }
+.status-aprovado { background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd); }
+.status-revisar { background:var(--yellow-bg);color:var(--yellow);border:1px solid var(--yellow-bd); }
+.status-pendente { background:var(--bg3);color:var(--tx3);border:1px solid var(--bd2); }
+/* ── REVIEW PANEL ── */
+.review-panel { background:var(--yellow-bg);border:1px solid var(--yellow-bd);border-radius:10px;padding:16px 18px;margin-bottom:16px; }
+.review-panel-title { font-size:13px;font-weight:700;color:var(--yellow);margin-bottom:10px; }
+.review-item { display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--yellow-bd);font-size:12px; }
+.review-item:last-child { border-bottom:none; }
+.review-item-cod { font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--tx);min-width:44px; }
+.review-item-desc { flex:1;color:var(--tx2); }
+/* ── PEOPLE TAB ── */
+.people-kpi-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px; }
+.people-kpi { background:var(--bg2);border:1px solid var(--bd);border-radius:9px;padding:14px 16px; }
+.people-kpi-lbl { font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--tx3);margin-bottom:6px; }
+.people-kpi-val { font-size:20px;font-weight:700;color:var(--tx); }
+
 @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .view.active { animation: fadeUp .25s ease; }
 
@@ -575,6 +692,27 @@ tr:hover td { background: #FAFBFC; }
   </div>
 </div>
 
+<!-- REVISAR VARIAÇÕES PANEL -->
+<div id="revisar-overlay" onclick="handleRevisarOverlayClick(event)">
+  <div id="revisar-panel">
+    <div class="rp-head">
+      <div>
+        <div class="rp-title">⚑ Revisar Variações</div>
+        <div class="rp-sub">Marque as verbas para análise aprofundada</div>
+      </div>
+      <button class="rp-close" onclick="closeRevisarPanel()">✕</button>
+    </div>
+    <div class="rp-body">
+      <span class="rp-selall" id="rp-selall-btn" onclick="revisarToggleAll()">Selecionar todas</span>
+      <div id="rp-list"></div>
+    </div>
+    <div class="rp-foot">
+      <button class="btn" style="flex:1;justify-content:center" onclick="closeRevisarPanel()">Cancelar</button>
+      <button class="btn" style="flex:1;justify-content:center;background:var(--yellow-bg);border-color:var(--yellow-bd);color:var(--yellow);" onclick="applyRevisarMarks()">Aplicar marcações</button>
+    </div>
+  </div>
+</div>
+
 <!-- SIDEBAR -->
 <div id="sidebar">
   <div class="logo-area">
@@ -628,6 +766,29 @@ tr:hover td { background: #FAFBFC; }
     <div class="view" id="view-nova">
       <div style="font-size:16px;font-weight:700;margin-bottom:4px;">Nova Análise</div>
       <div style="font-size:12px;color:var(--tx3);margin-bottom:8px;">Cole os dados da análise em JSON ou use os dados de exemplo (MAR/26).</div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">📂 Upload de Arquivos (opcional)</span><span class="tag tag-gray">para análise por pessoa</span></div>
+        <div style="padding:16px 18px;">
+          <div style="font-size:12px;color:var(--tx3);margin-bottom:12px;">Faça upload dos arquivos .xls/.xlsx para habilitar a aba "Por Pessoas" com variações individuais.</div>
+          <div class="drop-grid">
+            <div class="drop-zone" id="dz-folha" onclick="document.getElementById('file-folha').click()">
+              <span class="drop-icon">📊</span>
+              <div class="drop-label">Folha de Pagamento</div>
+              <div class="drop-hint">.xls / .xlsx — clique ou arraste</div>
+              <div class="drop-fname" id="fname-folha"></div>
+              <input type="file" id="file-folha" accept=".xls,.xlsx" onchange="handleUpload('folha',this)">
+            </div>
+            <div class="drop-zone" id="dz-lanc" onclick="document.getElementById('file-lanc').click()">
+              <span class="drop-icon">📋</span>
+              <div class="drop-label">Lançamentos de Benefícios</div>
+              <div class="drop-hint">.xls / .xlsx — clique ou arraste</div>
+              <div class="drop-fname" id="fname-lanc"></div>
+              <input type="file" id="file-lanc" accept=".xls,.xlsx" onchange="handleUpload('lanc',this)">
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-head"><span class="card-title">Identificação da análise</span></div>
         <div style="padding:18px;display:flex;flex-direction:column;gap:14px;">
@@ -706,22 +867,29 @@ tr:hover td { background: #FAFBFC; }
         <div class="vtabs">
           <button class="vtab active" onclick="vt('resumo',this)">Resumo de Verbas</button>
           <button class="vtab" onclick="vt('empresa',this)">Por Empresa</button>
+          <button class="vtab" onclick="vt('pessoas',this);renderPessoas()">👥 Por Pessoas</button>
           <button class="vtab" onclick="vt('validacao',this)">Validação</button>
         </div>
 
-        <!-- RESUMO -->
+      <!-- RESUMO -->
         <div class="sub-pane active" id="vt-resumo">
           <div class="card">
             <div class="card-head">
               <span class="card-title">Variação mensal por verba — OUT/25 → MAR/26</span>
-              <span class="tag tag-gray" id="badge-verbas">18 verbas</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button id="btn-hist-toggle" onclick="toggleHistCols()" style="padding:3px 10px;border-radius:6px;border:1px solid var(--bd2);background:var(--bg3);font-size:11px;font-weight:600;cursor:pointer;color:var(--tx3);transition:all .13s;" title="Mostrar/ocultar colunas históricas">＋ Histórico</button>
+                <span class="tag tag-gray" id="badge-verbas">18 verbas</span>
+              </div>
             </div>
             <div class="tscroll">
               <table>
                 <thead><tr>
                   <th>Cod.</th><th>Descrição</th><th>Clas.</th>
-                  <th class="num">OUT/25</th><th class="num">NOV/25</th><th class="num">DEZ/25</th>
-                  <th class="num">JAN/26</th><th class="num">FEV/26</th><th class="num">MAR/26</th>
+                  <th class="num col-hist" style="display:none">OUT/25</th>
+                  <th class="num col-hist" style="display:none">NOV/25</th>
+                  <th class="num col-hist" style="display:none">DEZ/25</th>
+                  <th class="num col-hist" style="display:none">JAN/26</th>
+                  <th class="num">FEV/26</th><th class="num">MAR/26</th>
                   <th class="num">Var. Mês</th><th class="num">Média 3M</th><th class="num">Var. 3M</th>
                   <th class="num">Média 6M</th><th style="min-width:200px">Justificativa</th>
                 </tr></thead>
@@ -736,7 +904,174 @@ tr:hover td { background: #FAFBFC; }
           <div id="emp-container"></div>
         </div>
 
-        <!-- VALIDAÇÃO -->
+        <!-- PESSOAS -->
+        <div class="sub-pane" id="vt-pessoas">
+
+          <!-- Sub-tabs within Pessoas -->
+          <div style="display:flex;gap:2px;border-bottom:1px solid var(--bd);margin-bottom:4px;">
+            <button class="vtab active" id="ptab-hc" onclick="ptab('hc',this)" style="font-size:11px;padding:7px 14px">HC por Verba</button>
+            <button class="vtab" id="ptab-emp" onclick="ptab('emp',this)" style="font-size:11px;padding:7px 14px">HC por Empresa</button>
+            <button class="vtab" id="ptab-aumento" onclick="ptab('aumento',this)" style="font-size:11px;padding:7px 14px">↑ Top Aumentos</button>
+            <button class="vtab" id="ptab-reducao" onclick="ptab('reducao',this)" style="font-size:11px;padding:7px 14px">↓ Top Reduções</button>
+            <button class="vtab" id="ptab-novos" onclick="ptab('novos',this)" style="font-size:11px;padding:7px 14px">✦ Novos</button>
+            <button class="vtab" id="ptab-deslig" onclick="ptab('deslig',this)" style="font-size:11px;padding:7px 14px">✕ Desligamentos</button>
+          </div>
+
+          <!-- KPIs row -->
+          <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+            <div class="kpi">
+              <div class="kpi-top"><div class="kpi-lbl">Total HC MAR/26</div><div class="kpi-icon">👥</div></div>
+              <div class="kpi-val">8.106</div>
+              <div class="kpi-sub">vs 8.363 em FEV/26</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><div class="kpi-lbl">Novos em MAR/26</div><div class="kpi-icon" style="background:var(--green-bg)">✦</div></div>
+              <div class="kpi-val" style="color:var(--green)">227</div>
+              <div class="kpi-sub">FEV=0, MAR>0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><div class="kpi-lbl">Desligamentos</div><div class="kpi-icon" style="background:var(--red-bg)">✕</div></div>
+              <div class="kpi-val" style="color:var(--red)">662</div>
+              <div class="kpi-sub">MAR=0, FEV>0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><div class="kpi-lbl">Variação ≥ 20%</div><div class="kpi-icon" style="background:var(--yellow-bg)">⚑</div></div>
+              <div class="kpi-val" style="color:var(--yellow)">1.832</div>
+              <div class="kpi-sub">colaboradores ativos</div>
+            </div>
+          </div>
+
+          <!-- HC POR VERBA -->
+          <div class="sub-pane active" id="pp-hc">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">HC por Verba — FEV/26 → MAR/26</span>
+                <span class="tag tag-gray">headcount elegível por verba</span>
+              </div>
+              <div class="tscroll">
+                <table>
+                  <thead><tr>
+                    <th>Verba</th>
+                    <th class="num">HC FEV/26</th>
+                    <th class="num">HC MAR/26</th>
+                    <th class="num">Δ HC</th>
+                    <th class="num">Valor FEV/26</th>
+                    <th class="num">Valor MAR/26</th>
+                    <th class="num">Δ Valor</th>
+                    <th class="num">Ticket Médio MAR</th>
+                  </tr></thead>
+                  <tbody id="tbody-hc-verba"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- HC POR EMPRESA -->
+          <div class="sub-pane" id="pp-emp">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">HC por Empresa — FEV/26 → MAR/26</span>
+                <span class="tag tag-gray">colaboradores com ao menos 1 verba ativa</span>
+              </div>
+              <div class="tscroll">
+                <table>
+                  <thead><tr>
+                    <th>Empresa</th>
+                    <th class="num">HC FEV/26</th>
+                    <th class="num">HC MAR/26</th>
+                    <th class="num">Δ HC</th>
+                    <th class="num">Δ %</th>
+                  </tr></thead>
+                  <tbody id="tbody-hc-emp"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOP AUMENTOS -->
+          <div class="sub-pane" id="pp-aumento">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">Top 20 — Maiores Aumentos por Colaborador (ID)</span>
+                <span class="tag tag-red">excluindo novos</span>
+              </div>
+              <div class="tscroll">
+                <table>
+                  <thead><tr>
+                    <th>ID Global</th><th>Empresa</th>
+                    <th class="num">FEV/26</th><th class="num">MAR/26</th>
+                    <th class="num">Δ R$</th><th class="num">Δ %</th>
+                    <th>Verbas com variação</th>
+                  </tr></thead>
+                  <tbody id="tbody-aumento"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOP REDUÇÕES -->
+          <div class="sub-pane" id="pp-reducao">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">Top 20 — Maiores Reduções por Colaborador (ID)</span>
+                <span class="tag tag-yellow">excluindo desligamentos</span>
+              </div>
+              <div class="tscroll">
+                <table>
+                  <thead><tr>
+                    <th>ID Global</th><th>Empresa</th>
+                    <th class="num">FEV/26</th><th class="num">MAR/26</th>
+                    <th class="num">Δ R$</th><th class="num">Δ %</th>
+                    <th>Verbas com variação</th>
+                  </tr></thead>
+                  <tbody id="tbody-reducao"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- NOVOS -->
+          <div class="sub-pane" id="pp-novos">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">Novos em MAR/26 — 227 colaboradores (FEV=0, MAR>0)</span>
+                <span class="tag tag-green">top 20 por valor</span>
+              </div>
+              <div class="tscroll">
+                <table>
+                  <thead><tr>
+                    <th>ID Global</th><th>Empresa</th>
+                    <th class="num">MAR/26</th>
+                    <th>Verbas</th>
+                  </tr></thead>
+                  <tbody id="tbody-novos"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- DESLIGAMENTOS -->
+          <div class="sub-pane" id="pp-deslig">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">Desligamentos — 662 colaboradores (MAR=0, FEV>0)</span>
+                <span class="tag tag-red">top 20 por valor</span>
+              </div>
+              <div class="tscroll">
+                <table>
+                  <thead><tr>
+                    <th>ID Global</th><th>Empresa</th>
+                    <th class="num">FEV/26</th>
+                    <th>Verbas</th>
+                  </tr></thead>
+                  <tbody id="tbody-deslig"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /vt-pessoas -->
+<!-- VALIDAÇÃO -->
         <div class="sub-pane" id="vt-validacao">
           <div class="kpi-grid" id="val-kpis"></div>
 
@@ -838,6 +1173,28 @@ tr:hover td { background: #FAFBFC; }
 
   </div><!-- /page -->
 </div><!-- /content -->
+
+<!-- APROVAÇÃO MODAL -->
+<div id="aprovacao-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:300;display:none;align-items:center;justify-content:center;">
+  <div class="modal" style="width:420px;">
+    <div class="modal-title">✓ Aprovar Análise</div>
+    <div class="modal-sub">Confirme os dados antes de aprovar. A aprovação fica registrada no histórico.</div>
+    <div style="margin:16px 0;">
+      <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Aprovado por</label>
+      <input id="aprovacao-nome" type="text" placeholder="Seu nome completo"
+        style="width:100%;padding:9px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Observação (opcional)</label>
+      <textarea id="aprovacao-obs" placeholder="Ex: Conferido e alinhado com gestão..." rows="3"
+        style="width:100%;padding:9px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;resize:none;"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeAprovacaoModal()">Cancelar</button>
+      <button class="btn primary" onclick="confirmarAprovacao()" style="background:var(--green);border-color:var(--green);">✓ Confirmar Aprovação</button>
+    </div>
+  </div>
+</div>
 
 <!-- SHARE MODAL -->
 <div id="share-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:300;display:none;align-items:center;justify-content:center;">
@@ -986,6 +1343,13 @@ function navTo(view, data) {
     tb.textContent = 'Análise de Benefícios — ' + data.mes;
     tm.textContent = (data.n_verbas || '—') + ' verbas · ' + (data.n_empresas || '—') + ' estabelecimentos · Fonte: ' + (data.fonte || '—');
     ta.innerHTML = `
+      <div id="status-badge-wrap"></div>
+      <button class="btn" onclick="openRevisarPanel()" id="btn-revisar" style="display:flex;align-items:center;gap:5px;border-color:var(--yellow-bd);color:var(--yellow);background:var(--yellow-bg);">
+        ⚑ Revisar Variações
+      </button>
+      <button class="btn" onclick="openAprovarModal('${data.mes}')" style="display:flex;align-items:center;gap:5px;border-color:var(--green-bd);color:var(--green);background:var(--green-bg);">
+        ✓ Aprovado
+      </button>
       <div class="dropdown" id="export-dropdown">
         <button class="btn" onclick="toggleExportMenu(event)">⬇ Exportar ▾</button>
         <div class="dropdown-menu" id="export-menu">
@@ -1025,6 +1389,7 @@ function navTo(view, data) {
       </button>
       <button class="btn" onclick="showDeleteConfirm('${data.mes}')">Excluir</button>`;
     renderDash(data);
+    updateStatusBadge(data);
     // activate sidebar item
     const sitem = document.querySelector(`.sidebar-item[data-mes="${data.mes}"]`);
     if (sitem) sitem.classList.add('active');
@@ -1044,7 +1409,7 @@ function renderSidebar() {
   container.innerHTML = hist.map(e => `
     <div class="sidebar-item" data-mes="${e.mes}" onclick="navTo('analise', getAnalysis('${e.mes}'))">
       <span>${e.mes}</span>
-      <span class="si-badge">${e.m1_ok ? '✓' : '!'}</span>
+      <span class="si-badge">${e.aprovacao ? '✓' : e.m1_ok ? '·' : '!'}</span>
     </div>
   `).join('');
 }
@@ -1230,34 +1595,7 @@ function renderDash(d) {
 
   // Resumo table
   if (d.verbas) {
-    let html = '';
-    for (const v of d.verbas) {
-      const isCrit = (v.var_mes != null && Math.abs(v.var_mes) > 1) || v.mar26 === 0 && v.fev26 > 0;
-      const rowcls = isCrit ? (v.mar26 === 0 ? 'row-warn' : '') : '';
-      html += `<tr class="${rowcls}">
-        <td class="bold">${v.cod}</td>
-        <td>${v.desc}</td>
-        <td><span class="tag ${v.clas==='DESC'?'tag-blue':v.clas==='PGTO'?'tag-green':'tag-gray'}">${v.clas}</span></td>
-        <td class="num">${brl(v.out25)}</td><td class="num">${brl(v.nov25)}</td><td class="num">${brl(v.dez25)}</td>
-        <td class="num">${brl(v.jan26)}</td><td class="num">${brl(v.fev26)}</td>
-        <td class="num bold">${brl(v.mar26)}</td>
-        <td class="num"><span class="${cls(v.var_mes)}">${pct(v.var_mes)}</span></td>
-        <td class="num">${brl(v.media3m)}</td>
-        <td class="num"><span class="${cls(v.var3m)}">${pct(v.var3m)}</span></td>
-        <td class="num">${brl(v.media6m)}</td>
-        <td style="font-size:11px;color:${isCrit?'var(--red)':'var(--tx3)'};min-width:180px">${v.just}</td>
-      </tr>`;
-    }
-    html += `<tr style="background:var(--pu-xl)">
-      <td colspan="8" class="bold" style="text-align:right;color:var(--tx3);font-size:10px;text-transform:uppercase;letter-spacing:.7px">TOTAL GERAL</td>
-      <td class="num bold" style="color:var(--pu)">R$ 1.508.177</td>
-      <td class="num pos">+46,2%</td>
-      <td class="num" style="color:var(--pu)">R$ 1.263.287</td>
-      <td class="num pos">+19,4%</td>
-      <td class="num" style="color:var(--pu)">R$ 1.151.050</td>
-      <td></td>
-    </tr>`;
-    document.getElementById('tbody-resumo').innerHTML = html;
+    renderResumoTable(d);
   }
 
   // Empresas
@@ -1629,8 +1967,245 @@ function checkShareParam() {
 checkShareParam();
 
 // ─────────────────────────────────────
-// ONBOARDING — NAME
+// UPLOAD DE ARQUIVOS
 // ─────────────────────────────────────
+const uploadedFiles = { folha: null, lanc: null };
+
+function handleUpload(type, input) {
+  const file = input.files[0];
+  if (!file) return;
+  uploadedFiles[type] = file;
+  const zone = document.getElementById('dz-' + type);
+  const fname = document.getElementById('fname-' + type);
+  if (zone) zone.classList.add('ready');
+  if (fname) fname.textContent = file.name;
+}
+
+// Drag & drop support
+document.addEventListener('DOMContentLoaded', () => {
+  ['folha','lanc'].forEach(type => {
+    const zone = document.getElementById('dz-' + type);
+    if (!zone) return;
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor='var(--pu)'; });
+    zone.addEventListener('dragleave', () => zone.style.borderColor='');
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      const file = e.dataTransfer.files[0];
+      if (!file) return;
+      uploadedFiles[type] = file;
+      zone.classList.add('ready');
+      document.getElementById('fname-' + type).textContent = file.name;
+    });
+  });
+});
+
+// ─────────────────────────────────────
+// APROVAÇÃO
+// ─────────────────────────────────────
+let aprovacaoMes = null;
+
+function openAprovarModal(mes) {
+  aprovacaoMes = mes;
+  const d = getAnalysis(mes);
+  // If already approved, show info
+  if (d && d.aprovacao) {
+    const a = d.aprovacao;
+    alert(`✓ Análise já aprovada em ${new Date(a.data).toLocaleString('pt-BR')} por ${a.nome}.`);
+    return;
+  }
+  // Pre-fill with user name
+  const name = getUserName();
+  const inp = document.getElementById('aprovacao-nome');
+  if (inp && name && name !== '__anonymous__') inp.value = name;
+  document.getElementById('aprovacao-obs').value = '';
+  document.getElementById('aprovacao-overlay').style.display = 'flex';
+}
+
+function closeAprovacaoModal() {
+  document.getElementById('aprovacao-overlay').style.display = 'none';
+}
+
+function confirmarAprovacao() {
+  const nome = document.getElementById('aprovacao-nome').value.trim();
+  if (!nome) { alert('Informe o nome de quem está aprovando.'); return; }
+  const obs = document.getElementById('aprovacao-obs').value.trim();
+  const d = getAnalysis(aprovacaoMes);
+  if (!d) return;
+  d.aprovacao = { nome, obs, data: new Date().toISOString() };
+  addAnalysis(d);
+  closeAprovacaoModal();
+  renderSidebar();
+  // Update badge in topbar
+  updateStatusBadge(d);
+  // Show confirmation
+  const wrap = document.getElementById('status-badge-wrap');
+  if (wrap) wrap.innerHTML = `<span class="status-badge status-aprovado">✓ Aprovado por ${nome}</span>`;
+}
+
+function updateStatusBadge(d) {
+  const wrap = document.getElementById('status-badge-wrap');
+  if (!wrap) return;
+  if (d && d.aprovacao) {
+    const a = d.aprovacao;
+    const dt = new Date(a.data).toLocaleDateString('pt-BR');
+    wrap.innerHTML = `<span class="status-badge status-aprovado" title="Aprovado em ${dt}">✓ Aprovado · ${a.nome}</span>`;
+  } else {
+    wrap.innerHTML = `<span class="status-badge status-pendente">Pendente aprovação</span>`;
+  }
+}
+
+document.getElementById('aprovacao-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('aprovacao-overlay')) closeAprovacaoModal();
+});
+
+// ─────────────────────────────────────
+// REVISAR VARIAÇÕES — painel com checkboxes individuais
+// ─────────────────────────────────────
+let revisarMarcadas = new Set(); // set of v.cod
+let revisarAllSel = false;
+
+function openRevisarPanel() {
+  if (!currentAnalysis || !currentAnalysis.verbas) {
+    alert('Nenhuma análise carregada.');
+    return;
+  }
+  const verbas = currentAnalysis.verbas;
+
+  // Build checkbox list
+  const list = document.getElementById('rp-list');
+  list.innerHTML = verbas.map(v => {
+    const varPct = v.var_mes != null ? ((v.var_mes >= 0 ? '+' : '') + (v.var_mes * 100).toFixed(1) + '%') : '—';
+    const varCls = v.var_mes == null ? '' : v.var_mes > 0 ? 'color:var(--red)' : 'color:var(--green)';
+    const checked = revisarMarcadas.has(v.cod) ? 'checked' : '';
+    return `<div class="rp-item" onclick="revisarToggleItem('${v.cod}', event)">
+      <input type="checkbox" data-cod="${v.cod}" ${checked} onclick="event.stopPropagation();revisarToggleItem('${v.cod}', event, true)">
+      <span class="rp-item-label"><span class="rp-item-cod">${v.cod}</span>${v.desc}</span>
+      <span class="rp-item-var" style="${varCls}">${varPct}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('rp-selall-btn').textContent = 'Selecionar todas';
+  revisarAllSel = false;
+  document.getElementById('revisar-overlay').classList.add('open');
+}
+
+function revisarToggleItem(cod, e, fromCb) {
+  if (!fromCb) {
+    // clicked on row — toggle checkbox
+    const cb = document.querySelector(`#rp-list input[data-cod="${cod}"]`);
+    if (cb) { cb.checked = !cb.checked; }
+  }
+  // state is read from checkboxes at applyRevisarMarks
+}
+
+function revisarToggleAll() {
+  revisarAllSel = !revisarAllSel;
+  document.querySelectorAll('#rp-list input[type="checkbox"]').forEach(cb => { cb.checked = revisarAllSel; });
+  document.getElementById('rp-selall-btn').textContent = revisarAllSel ? 'Desmarcar todas' : 'Selecionar todas';
+}
+
+function applyRevisarMarks() {
+  revisarMarcadas.clear();
+  document.querySelectorAll('#rp-list input[type="checkbox"]').forEach(cb => {
+    if (cb.checked) revisarMarcadas.add(cb.dataset.cod);
+  });
+  closeRevisarPanel();
+  // Re-render resumo table with highlights
+  if (currentAnalysis && currentAnalysis.verbas) renderResumoTable(currentAnalysis);
+  // Update button badge
+  updateRevisarBadge();
+}
+
+function updateRevisarBadge() {
+  const btn = document.getElementById('btn-revisar');
+  if (!btn) return;
+  const cnt = revisarMarcadas.size;
+  const badge = btn.querySelector('.revisar-cnt');
+  if (cnt > 0) {
+    if (badge) badge.textContent = cnt;
+    else btn.innerHTML = `⚑ Revisar Variações <span class="revisar-cnt">${cnt}</span>`;
+  } else {
+    btn.innerHTML = '⚑ Revisar Variações';
+  }
+}
+
+function closeRevisarPanel() {
+  document.getElementById('revisar-overlay').classList.remove('open');
+}
+
+function handleRevisarOverlayClick(e) {
+  if (e.target === document.getElementById('revisar-overlay')) closeRevisarPanel();
+}
+
+// ─────────────────────────────────────
+// HISTÓRICO DE COLUNAS — toggle OUT/25…JAN/26
+// ─────────────────────────────────────
+let histColsVisible = false;
+
+function toggleHistCols() {
+  histColsVisible = !histColsVisible;
+  // Toggle header cells
+  document.querySelectorAll('th.col-hist').forEach(th => {
+    th.style.display = histColsVisible ? '' : 'none';
+  });
+  // Toggle data cells
+  document.querySelectorAll('td.col-hist').forEach(td => {
+    td.style.display = histColsVisible ? '' : 'none';
+  });
+  // Update button
+  const btn = document.getElementById('btn-hist-toggle');
+  if (btn) {
+    btn.textContent = histColsVisible ? '− Histórico' : '＋ Histórico';
+    btn.style.color = histColsVisible ? 'var(--pu)' : 'var(--tx3)';
+    btn.style.borderColor = histColsVisible ? 'var(--pu)' : 'var(--bd2)';
+    btn.style.background = histColsVisible ? 'var(--pu-xl)' : 'var(--bg3)';
+  }
+}
+
+// ─────────────────────────────────────
+// RENDER RESUMO TABLE (extracted for re-use)
+// ─────────────────────────────────────
+function renderResumoTable(d) {
+  if (!d.verbas) return;
+  let html = '';
+  for (const v of d.verbas) {
+    const isCrit = (v.var_mes != null && Math.abs(v.var_mes) > 1) || (v.mar26 === 0 && v.fev26 > 0);
+    const marcada = revisarMarcadas.has(v.cod);
+    let rowcls = '';
+    if (marcada) rowcls = 'row-marcada';
+    else if (v.mar26 === 0 && v.fev26 > 0) rowcls = 'row-warn';
+    const vis = histColsVisible ? '' : ' style="display:none"';
+    html += `<tr class="${rowcls}" data-cod="${v.cod}">
+      <td class="bold">${marcada ? '⚑ ' : ''}${v.cod}</td>
+      <td>${v.desc}</td>
+      <td><span class="tag ${v.clas==='DESC'?'tag-blue':v.clas==='PGTO'?'tag-green':'tag-gray'}">${v.clas}</span></td>
+      <td class="num col-hist"${vis}>${brl(v.out25)}</td>
+      <td class="num col-hist"${vis}>${brl(v.nov25)}</td>
+      <td class="num col-hist"${vis}>${brl(v.dez25)}</td>
+      <td class="num col-hist"${vis}>${brl(v.jan26)}</td>
+      <td class="num">${brl(v.fev26)}</td>
+      <td class="num bold">${brl(v.mar26)}</td>
+      <td class="num"><span class="${cls(v.var_mes)}">${pct(v.var_mes)}</span></td>
+      <td class="num">${brl(v.media3m)}</td>
+      <td class="num"><span class="${cls(v.var3m)}">${pct(v.var3m)}</span></td>
+      <td class="num">${brl(v.media6m)}</td>
+      <td style="font-size:11px;color:${isCrit||marcada?'var(--red)':'var(--tx3)'};min-width:180px">${v.just}</td>
+    </tr>`;
+  }
+  html += `<tr style="background:var(--pu-xl)">
+    <td colspan="${histColsVisible ? 9 : 5}" class="bold" style="text-align:right;color:var(--tx3);font-size:10px;text-transform:uppercase;letter-spacing:.7px">TOTAL GERAL</td>
+    <td class="num bold" style="color:var(--pu)">R$ 1.508.177</td>
+    <td class="num pos">+46,2%</td>
+    <td class="num" style="color:var(--pu)">R$ 1.263.287</td>
+    <td class="num pos">+19,4%</td>
+    <td class="num" style="color:var(--pu)">R$ 1.151.050</td>
+    <td></td>
+  </tr>`;
+  document.getElementById('tbody-resumo').innerHTML = html;
+  document.getElementById('badge-verbas').textContent = d.verbas.length + ' verbas' + (revisarMarcadas.size > 0 ? ' · ' + revisarMarcadas.size + ' marcadas' : '');
+}
+
+
 const NAME_KEY = 'pes_user_name';
 
 function getUserName() {
@@ -1775,6 +2350,168 @@ if (!savedName) {
   if (ov) ov.remove();
   applyUserName(savedName === '__anonymous__' ? '' : savedName);
 }
+
+// ─────────────────────────────────────
+// PESSOAS DATA (fonte: Folha_24032026.xls — 8.622 colaboradores, ID Global only)
+// ─────────────────────────────────────
+const PESSOAS_DATA = {"total_hc_mar":8106,"total_hc_fev":8000,"novos":227,"deslig":662,"var_gt20":1832,"top_aumento":[{"id":53112,"estab":"NU PAGAMENTOS","fev26":36.15,"mar26":20582.49,"delta_abs":20546.34,"delta_pct":56836.35,"verbas":{"Fig. Parentais":{"fev26":0.0,"mar26":879.0},"Fig. Parentais Retro.":{"fev26":0.0,"mar26":19665.31},"Seguros":{"fev26":36.15,"mar26":38.18}}},{"id":36766,"estab":"NU FINANCEIRA","fev26":22.81,"mar26":12315.32,"delta_abs":12292.51,"delta_pct":53890.88,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":1936.0},"Fig. Parentais":{"fev26":0.0,"mar26":879.0},"Fig. Parentais Retro.":{"fev26":0.0,"mar26":9477.0},"Seguros":{"fev26":22.81,"mar26":23.32}}},{"id":62132,"estab":"NU PAGAMENTOS","fev26":734.83,"mar26":11491.87,"delta_abs":10757.04,"delta_pct":1463.88,"verbas":{"Aux. Creche/Babá":{"fev26":550.0,"mar26":1100.0},"Desc. Idiomas":{"fev26":150.0,"mar26":0.0},"Fig. Parentais":{"fev26":0.0,"mar26":879.0},"Fig. Parentais Retro.":{"fev26":0.0,"mar26":9477.0},"Seguros":{"fev26":34.83,"mar26":35.87}}},{"id":3284,"estab":"NU BRASIL TECNOLOGIA","fev26":55.29,"mar26":5245.01,"delta_abs":5189.72,"delta_pct":9386.36,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":5188.0},"Seguros":{"fev26":55.29,"mar26":57.01}}},{"id":49349,"estab":"NU PAGAMENTOS","fev26":28.13,"mar26":4956.76,"delta_abs":4928.63,"delta_pct":17520.9,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":4928.0},"Seguros":{"fev26":28.13,"mar26":28.76}}},{"id":70121,"estab":"NUCOMMERCE","fev26":33.75,"mar26":4428.75,"delta_abs":4395.0,"delta_pct":13022.22,"verbas":{"Fig. Parentais":{"fev26":0.0,"mar26":879.0},"Fig. Parentais Retro.":{"fev26":0.0,"mar26":3516.0},"Seguros":{"fev26":33.75,"mar26":33.75}}},{"id":3345,"estab":"NU FINANCEIRA","fev26":171.01,"mar26":4373.13,"delta_abs":4202.12,"delta_pct":2457.24,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":4197.0},"Seguros":{"fev26":171.01,"mar26":176.13}}},{"id":45790,"estab":"NU BRASIL TECNOLOGIA","fev26":80.11,"mar26":4252.91,"delta_abs":4172.8,"delta_pct":5208.84,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":4170.0},"Seguros":{"fev26":80.11,"mar26":82.91}}},{"id":48675,"estab":"NU BRASIL TECNOLOGIA","fev26":78.75,"mar26":3736.07,"delta_abs":3657.32,"delta_pct":4644.22,"verbas":{"Copart. Assist. Médica":{"fev26":2.18,"mar26":1827.86},"Importação Copart.":{"fev26":2.18,"mar26":1827.86},"Seguros":{"fev26":74.39,"mar26":80.35}}},{"id":52716,"estab":"NU FINANCEIRA","fev26":1016.38,"mar26":4586.35,"delta_abs":3569.97,"delta_pct":351.24,"verbas":{"Copart. Assist. Médica":{"fev26":581.25,"mar26":583.8},"Importação Copart.":{"fev26":91.08,"mar26":2121.12},"Copart. pendente":{"fev26":331.79,"mar26":1869.11},"Seguros":{"fev26":12.26,"mar26":12.32}}},{"id":46501,"estab":"NU BRASIL TECNOLOGIA","fev26":78.03,"mar26":3147.23,"delta_abs":3069.2,"delta_pct":3933.36,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":1848.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":610.6},"Importação Copart.":{"fev26":0.0,"mar26":610.6},"Seguros":{"fev26":78.03,"mar26":78.03}}},{"id":1526,"estab":"NU PAGAMENTOS","fev26":490.2,"mar26":3500.63,"delta_abs":3010.43,"delta_pct":614.12,"verbas":{"Copart. Assist. Médica":{"fev26":102.02,"mar26":1599.38},"Importação Copart.":{"fev26":102.02,"mar26":1599.38},"Seguros":{"fev26":286.16,"mar26":301.87}}},{"id":2081,"estab":"NU FINANCEIRA","fev26":70.15,"mar26":2978.71,"delta_abs":2908.56,"delta_pct":4146.2,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":2640.0},"Importação Copart.":{"fev26":0.0,"mar26":132.92},"Copart. pendente":{"fev26":0.0,"mar26":132.92},"Seguros":{"fev26":70.15,"mar26":72.87}}},{"id":2675,"estab":"NU PAGAMENTOS","fev26":79.43,"mar26":2951.5,"delta_abs":2872.07,"delta_pct":3615.85,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":1430.1},"Importação Copart.":{"fev26":0.0,"mar26":1430.1},"Seguros":{"fev26":79.43,"mar26":91.3}}},{"id":24097,"estab":"NU PAGAMENTOS","fev26":100.06,"mar26":2923.36,"delta_abs":2823.3,"delta_pct":2821.61,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":1410.4},"Importação Copart.":{"fev26":0.0,"mar26":1410.4},"Seguros":{"fev26":100.06,"mar26":102.56}}},{"id":22861,"estab":"NU PAGAMENTOS","fev26":63.91,"mar26":2882.89,"delta_abs":2818.98,"delta_pct":4410.86,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":2816.0},"Seguros":{"fev26":63.91,"mar26":66.89}}},{"id":68134,"estab":"NU FINANCEIRA","fev26":46.41,"mar26":2862.41,"delta_abs":2816.0,"delta_pct":6067.66,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":2816.0},"Seguros":{"fev26":46.41,"mar26":46.41}}},{"id":3270,"estab":"NU FINANCEIRA","fev26":701.71,"mar26":3452.36,"delta_abs":2750.65,"delta_pct":391.99,"verbas":{"Aux. Creche/Babá":{"fev26":616.0,"mar26":1232.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":1066.02},"Importação Copart.":{"fev26":0.0,"mar26":1066.02},"Seguros":{"fev26":85.71,"mar26":88.32}}},{"id":48343,"estab":"NU FINANCEIRA","fev26":70.04,"mar26":2778.07,"delta_abs":2708.03,"delta_pct":3866.4,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":1353.08},"Importação Copart.":{"fev26":0.0,"mar26":1353.08},"Seguros":{"fev26":70.04,"mar26":71.91}}},{"id":36952,"estab":"NU FINANCEIRA","fev26":78.9,"mar26":2783.88,"delta_abs":2704.98,"delta_pct":3428.37,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":2464.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":119.28},"Importação Copart.":{"fev26":0.0,"mar26":119.28},"Seguros":{"fev26":78.9,"mar26":81.32}}}],"top_reducao":[{"id":51469,"estab":"NU FINANCEIRA","fev26":21667.39,"mar26":2121.77,"delta_abs":-19545.62,"delta_pct":-90.21,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":1232.0},"Fig. Parentais":{"fev26":879.0,"mar26":879.0},"Fig. Parentais Retro.":{"fev26":20777.62,"mar26":0.0},"Seguros":{"fev26":10.77,"mar26":10.77}}},{"id":57533,"estab":"NU FINANCEIRA","fev26":16139.72,"mar26":1768.72,"delta_abs":-14371.0,"delta_pct":-89.04,"verbas":{"Fig. Parentais":{"fev26":1758.0,"mar26":1758.0},"Fig. Parentais Retro.":{"fev26":14371.0,"mar26":0.0},"Seguros":{"fev26":10.72,"mar26":10.72}}},{"id":76,"estab":"NU FINANCEIRA","fev26":14187.55,"mar26":2821.79,"delta_abs":-11365.76,"delta_pct":-80.11,"verbas":{"Aux. Creche/Babá":{"fev26":13937.0,"mar26":2024.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":254.87},"Importação Copart.":{"fev26":0.0,"mar26":254.87},"Seguros":{"fev26":250.55,"mar26":288.05}}},{"id":61721,"estab":"NU PAGAMENTOS","fev26":9487.84,"mar26":890.19,"delta_abs":-8597.65,"delta_pct":-90.62,"verbas":{"Fig. Parentais":{"fev26":879.0,"mar26":879.0},"Fig. Parentais Retro.":{"fev26":8598.0,"mar26":0.0},"Seguros":{"fev26":10.84,"mar26":11.19}}},{"id":1692,"estab":"NU FINANCEIRA","fev26":7295.63,"mar26":214.25,"delta_abs":-7081.38,"delta_pct":-97.06,"verbas":{"Aux. Creche/Babá":{"fev26":7185.0,"mar26":0.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":51.81},"Importação Copart.":{"fev26":0.0,"mar26":51.81},"Seguros":{"fev26":110.63,"mar26":110.63}}},{"id":61735,"estab":"NU PAGAMENTOS","fev26":6667.99,"mar26":30.87,"delta_abs":-6637.12,"delta_pct":-99.54,"verbas":{"Aux. Creche/Babá":{"fev26":6638.0,"mar26":0.0},"Seguros":{"fev26":29.99,"mar26":30.87}}},{"id":7423,"estab":"NU BRASIL TECNOLOGIA","fev26":7701.11,"mar26":1336.59,"delta_abs":-6364.52,"delta_pct":-82.64,"verbas":{"Aux. Creche/Babá":{"fev26":5360.0,"mar26":1232.0},"Copart. Assist. Médica":{"fev26":1118.26,"mar26":0.0},"Importação Copart.":{"fev26":1118.26,"mar26":0.0},"Seguros":{"fev26":104.59,"mar26":104.59}}},{"id":3026,"estab":"NU FINANCEIRA","fev26":5279.33,"mar26":49.33,"delta_abs":-5230.0,"delta_pct":-99.07,"verbas":{"Aux. Creche/Babá":{"fev26":5230.0,"mar26":0.0},"Seguros":{"fev26":49.33,"mar26":49.33}}},{"id":49570,"estab":"NU BRASIL TECNOLOGIA","fev26":4413.26,"mar26":81.3,"delta_abs":-4331.96,"delta_pct":-98.16,"verbas":{"Aux. Creche/Babá":{"fev26":4354.0,"mar26":0.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":11.02},"Importação Copart.":{"fev26":0.0,"mar26":11.02},"Seguros":{"fev26":59.26,"mar26":59.26}}},{"id":23567,"estab":"NU PAGAMENTOS","fev26":3682.92,"mar26":55.92,"delta_abs":-3627.0,"delta_pct":-98.48,"verbas":{"Aux. Creche/Babá":{"fev26":3627.0,"mar26":0.0},"Seguros":{"fev26":55.92,"mar26":55.92}}},{"id":47790,"estab":"NU CRYPTO","fev26":3534.27,"mar26":70.32,"delta_abs":-3463.95,"delta_pct":-98.01,"verbas":{"Aux. Creche/Babá":{"fev26":3466.0,"mar26":0.0},"Seguros":{"fev26":68.27,"mar26":70.32}}},{"id":945,"estab":"NU FINANCEIRA","fev26":3173.95,"mar26":98.63,"delta_abs":-3075.32,"delta_pct":-96.89,"verbas":{"Aux. Creche/Babá":{"fev26":3080.0,"mar26":0.0},"Seguros":{"fev26":93.95,"mar26":98.63}}},{"id":42409,"estab":"NU PAGAMENTOS","fev26":3100.62,"mar26":66.62,"delta_abs":-3034.0,"delta_pct":-97.85,"verbas":{"Aux. Creche/Babá":{"fev26":3034.0,"mar26":0.0},"Seguros":{"fev26":66.62,"mar26":66.62}}},{"id":43749,"estab":"NU FINANCEIRA","fev26":2997.46,"mar26":50.96,"delta_abs":-2946.5,"delta_pct":-98.3,"verbas":{"Aux. Creche/Babá":{"fev26":1320.0,"mar26":0.0},"Copart. Assist. Médica":{"fev26":814.0,"mar26":0.0},"Importação Copart.":{"fev26":814.0,"mar26":0.0},"Seguros":{"fev26":49.46,"mar26":50.96}}},{"id":53349,"estab":"NU BRASIL TECNOLOGIA","fev26":3095.0,"mar26":353.41,"delta_abs":-2741.59,"delta_pct":-88.58,"verbas":{"Aux. Creche/Babá":{"fev26":3034.0,"mar26":0.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":145.73},"Importação Copart.":{"fev26":0.0,"mar26":145.73},"Seguros":{"fev26":61.0,"mar26":61.95}}},{"id":22421,"estab":"NU FINANCEIRA","fev26":2685.21,"mar26":46.62,"delta_abs":-2638.59,"delta_pct":-98.26,"verbas":{"Aux. Creche/Babá":{"fev26":2640.0,"mar26":0.0},"Seguros":{"fev26":45.21,"mar26":46.62}}},{"id":2783,"estab":"NU PAGAMENTOS","fev26":2766.53,"mar26":130.32,"delta_abs":-2636.21,"delta_pct":-95.29,"verbas":{"Aux. Creche/Babá":{"fev26":2640.0,"mar26":0.0},"Seguros":{"fev26":126.53,"mar26":130.32}}},{"id":57538,"estab":"NU FINANCEIRA","fev26":3090.72,"mar26":626.72,"delta_abs":-2464.0,"delta_pct":-79.72,"verbas":{"Aux. Creche/Babá":{"fev26":3080.0,"mar26":616.0},"Seguros":{"fev26":10.72,"mar26":10.72}}},{"id":3174,"estab":"NU FINANCEIRA","fev26":2534.84,"mar26":73.31,"delta_abs":-2461.53,"delta_pct":-97.11,"verbas":{"Aux. Creche/Babá":{"fev26":2464.0,"mar26":0.0},"Seguros":{"fev26":70.84,"mar26":73.31}}},{"id":3209,"estab":"NU FINANCEIRA","fev26":2540.36,"mar26":79.85,"delta_abs":-2460.51,"delta_pct":-96.86,"verbas":{"Aux. Creche/Babá":{"fev26":2464.0,"mar26":0.0},"Seguros":{"fev26":76.36,"mar26":79.85}}}],"novos_list":[{"id":36106,"estab":"NU PAGAMENTOS","mar26":1387.14,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":1232.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":77.57},"Importação Copart.":{"fev26":0.0,"mar26":77.57}}},{"id":36155,"estab":"OLIVIA AI","mar26":1024.0,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":512.0},"Importação Copart.":{"fev26":0.0,"mar26":512.0}}},{"id":32374,"estab":"NU FINANCEIRA","mar26":704.0,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":704.0}}},{"id":58709,"estab":"NU BRASIL TECNOLOGIA","mar26":610.8,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":610.8}}},{"id":76662,"estab":"NU FINANCEIRA","mar26":479.67,"verbas":{"Pgto VT":{"fev26":0.0,"mar26":469.0},"Seguros":{"fev26":0.0,"mar26":10.67}}},{"id":3578,"estab":"NU PAGAMENTOS","mar26":413.12,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":206.56},"Importação Copart.":{"fev26":0.0,"mar26":206.56}}},{"id":76377,"estab":"NU FINANCEIRA","mar26":307.07,"verbas":{"Pgto VT":{"fev26":0.0,"mar26":296.4},"Seguros":{"fev26":0.0,"mar26":10.67}}},{"id":67547,"estab":"NU FINANCEIRA","mar26":295.34,"verbas":{"Seguros":{"fev26":0.0,"mar26":295.34}}},{"id":24615,"estab":"NU BRASIL TECNOLOGIA","mar26":280.0,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":140.0},"Importação Copart.":{"fev26":0.0,"mar26":140.0}}},{"id":74521,"estab":"NU FINANCEIRA","mar26":157.17,"verbas":{"Seguros":{"fev26":0.0,"mar26":157.17}}},{"id":36113,"estab":"OLIVIA AI","mar26":140.42,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":70.21},"Importação Copart.":{"fev26":0.0,"mar26":70.21}}},{"id":2005,"estab":"NU BRASIL TECNOLOGIA","mar26":118.14,"verbas":{"Seguros":{"fev26":0.0,"mar26":118.14}}},{"id":75840,"estab":"NU PAGAMENTOS","mar26":110.04,"verbas":{"Seguros":{"fev26":0.0,"mar26":110.04}}},{"id":75430,"estab":"NU PAGAMENTOS","mar26":93.92,"verbas":{"Seguros":{"fev26":0.0,"mar26":93.92}}},{"id":32598,"estab":"NU FINANCEIRA","mar26":89.6,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":44.8},"Importação Copart.":{"fev26":0.0,"mar26":44.8}}},{"id":76181,"estab":"NU FINANCEIRA","mar26":84.38,"verbas":{"Seguros":{"fev26":0.0,"mar26":84.38}}},{"id":42181,"estab":"NU FINANCEIRA","mar26":78.06,"verbas":{"Seguros":{"fev26":0.0,"mar26":78.06}}},{"id":75641,"estab":"NU PAGAMENTOS","mar26":75.89,"verbas":{"Seguros":{"fev26":0.0,"mar26":75.89}}},{"id":2078,"estab":"NU PAGAMENTOS","mar26":75.89,"verbas":{"Seguros":{"fev26":0.0,"mar26":75.89}}},{"id":75989,"estab":"NU FINANCEIRA","mar26":71.73,"verbas":{"Seguros":{"fev26":0.0,"mar26":71.73}}}],"deslig_list":[{"id":48027,"estab":"NU PAGAMENTOS","fev26":7011.77,"verbas":{"Aux. Creche/Babá":{"fev26":6114.0,"mar26":1848.0},"Copart. Assist. Médica":{"fev26":403.11,"mar26":0.0},"Importação Copart.":{"fev26":403.11,"mar26":0.0},"Seguros":{"fev26":91.55,"mar26":0.0}}},{"id":57939,"estab":"NU PAGAMENTOS","fev26":2464.0,"verbas":{"Aux. Creche/Babá":{"fev26":2464.0,"mar26":0.0}}},{"id":50678,"estab":"NU FINANCEIRA","fev26":2031.0,"verbas":{"Aux. Creche/Babá":{"fev26":2031.0,"mar26":0.0}}},{"id":22109,"estab":"NU PAGAMENTOS","fev26":1924.88,"verbas":{"Aux. Creche/Babá":{"fev26":1848.0,"mar26":616.0},"Seguros":{"fev26":76.88,"mar26":88.21}}},{"id":45626,"estab":"NU BRASIL TECNOLOGIA","fev26":1415.08,"verbas":{"Aux. Creche/Babá":{"fev26":1320.0,"mar26":5898.0},"Seguros":{"fev26":95.08,"mar26":0.0}}},{"id":2258,"estab":"NU BRASIL TECNOLOGIA","fev26":1320.0,"verbas":{"Aux. Creche/Babá":{"fev26":1320.0,"mar26":0.0}}},{"id":59506,"estab":"NU BRASIL TECNOLOGIA","fev26":1320.0,"verbas":{"Aux. Creche/Babá":{"fev26":1320.0,"mar26":0.0}}},{"id":43062,"estab":"NU PAGAMENTOS","fev26":1286.57,"verbas":{"Seguros":{"fev26":54.57,"mar26":56.22},"Aux. Creche/Babá":{"fev26":1232.0,"mar26":616.0}}},{"id":49452,"estab":"NU PAGAMENTOS","fev26":1274.91,"verbas":{"Seguros":{"fev26":42.91,"mar26":44.21},"Aux. Creche/Babá":{"fev26":1232.0,"mar26":616.0}}},{"id":44345,"estab":"NU FINANCEIRA","fev26":1210.83,"verbas":{"Aux. Creche/Babá":{"fev26":1200.0,"mar26":600.0},"Seguros":{"fev26":10.83,"mar26":0.0}}},{"id":22063,"estab":"NU FINANCEIRA","fev26":959.91,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":2464.0},"Fig. Parentais":{"fev26":879.0,"mar26":879.0},"Seguros":{"fev26":80.91,"mar26":0.0}}},{"id":39235,"estab":"NU BRASIL TECNOLOGIA","fev26":942.48,"verbas":{"Vale Transp.":{"fev26":202.24,"mar26":0.0},"VT Custo Emp.":{"fev26":269.0,"mar26":0.0},"VT Total Util.":{"fev26":471.24,"mar26":0.0}}},{"id":62358,"estab":"NU BRASIL TECNOLOGIA","fev26":916.69,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":1769.0},"Fig. Parentais":{"fev26":879.0,"mar26":879.0},"Seguros":{"fev26":37.69,"mar26":0.0}}},{"id":64147,"estab":"NU PAGAMENTOS","fev26":879.0,"verbas":{"Fig. Parentais":{"fev26":879.0,"mar26":0.0}}},{"id":39848,"estab":"NU PAGAMENTOS","fev26":879.0,"verbas":{"Fig. Parentais":{"fev26":879.0,"mar26":0.0}}},{"id":3494,"estab":"NU PAGAMENTOS","fev26":765.56,"verbas":{"Aux. Creche/Babá":{"fev26":704.0,"mar26":704.0},"Seguros":{"fev26":61.56,"mar26":0.0}}},{"id":48994,"estab":"NU PAGAMENTOS","fev26":755.16,"verbas":{"Aux. Creche/Babá":{"fev26":704.0,"mar26":704.0},"Seguros":{"fev26":51.16,"mar26":0.0}}},{"id":64517,"estab":"NU FINANCEIRA","fev26":744.4,"verbas":{"Aux. Creche/Babá":{"fev26":704.0,"mar26":704.0},"Seguros":{"fev26":40.4,"mar26":0.0}}},{"id":51015,"estab":"NU PAGAMENTOS","fev26":738.5,"verbas":{"Aux. Creche/Babá":{"fev26":704.0,"mar26":704.0},"Seguros":{"fev26":34.5,"mar26":0.0}}},{"id":63542,"estab":"NU FINANCEIRA","fev26":700.0,"verbas":{"Aux. Creche/Babá":{"fev26":700.0,"mar26":0.0}}}],"verba_hc":{"Copart. Assist. Médica":{"hc_fev":258,"hc_mar":1397,"val_fev":21981.39,"val_mar":206935.82},"Importação Copart.":{"hc_fev":256,"hc_mar":1404,"val_fev":21499.12,"val_mar":211722.67},"Seguros":{"hc_fev":7967,"hc_mar":8067,"val_fev":304461.9,"val_mar":319059.74},"Fig. Parentais":{"hc_fev":111,"hc_mar":117,"val_fev":113391.0,"val_mar":118665.0},"Desc. Idiomas":{"hc_fev":260,"hc_mar":213,"val_fev":39000.0,"val_mar":31950.0},"Aux. Creche/Babá":{"hc_fev":394,"hc_mar":483,"val_fev":427029.96,"val_mar":505560.20999999996},"Vale Transp.":{"hc_fev":133,"hc_mar":140,"val_fev":12498.43,"val_mar":13000.32},"VT Custo Emp.":{"hc_fev":69,"hc_mar":84,"val_fev":13596.73,"val_mar":16371.92},"VT Total Util.":{"hc_fev":135,"hc_mar":151,"val_fev":26095.16,"val_mar":29372.24},"Fig. Parentais Retro.":{"hc_fev":5,"hc_mar":8,"val_fev":45504.62,"val_mar":46530.31},"Copart. pendente":{"hc_fev":5,"hc_mar":21,"val_fev":1533.9,"val_mar":6308.9},"Pgto VT":{"hc_fev":16,"hc_mar":9,"val_fev":4127.94,"val_mar":2399.75},"Dev. Idiomas":{"hc_fev":3,"hc_mar":1,"val_fev":600.0,"val_mar":300.0},"Dev. VT":{"hc_fev":1,"hc_mar":0,"val_fev":50.0,"val_mar":0.0},"Assist. Méd. Ant.":{"hc_fev":1,"hc_mar":0,"val_fev":551.78,"val_mar":0.0}},"emp_hc":{"NU PAGAMENTOS":{"hc_fev":2555,"hc_mar":2588},"NU ASSET MANAGEMENT LTDA":{"hc_fev":20,"hc_mar":19},"NU FINANCEIRA":{"hc_fev":3634,"hc_mar":3720},"NU CANAIS LTDA":{"hc_fev":27,"hc_mar":28},"NU INVESTIMENTOS":{"hc_fev":222,"hc_mar":222},"NUPAY FOR BUSINESS INSTITUICAO":{"hc_fev":9,"hc_mar":9},"NUCOMMERCE":{"hc_fev":48,"hc_mar":46},"NU CRYPTO":{"hc_fev":116,"hc_mar":114},"OLIVIA AI":{"hc_fev":16,"hc_mar":17},"NU BRASIL TECNOLOGIA":{"hc_fev":1352,"hc_mar":1342},"PROVU SERVICOS DE ADMINISTRACA":{"hc_fev":1,"hc_mar":1}}};
+
+// ─────────────────────────────────────
+// PESSOAS sub-tabs
+// ─────────────────────────────────────
+const PPANES = ['hc','emp','aumento','reducao','novos','deslig'];
+function ptab(id, btn) {
+  PPANES.forEach(p => {
+    const el = document.getElementById('pp-' + p);
+    if (el) el.classList.remove('active');
+  });
+  document.querySelectorAll('#vt-pessoas .vtab').forEach(b => b.classList.remove('active'));
+  const pane = document.getElementById('pp-' + id);
+  if (pane) pane.classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ─────────────────────────────────────
+// RENDER PESSOAS
+// ─────────────────────────────────────
+function renderPessoas() {
+  const p = PESSOAS_DATA;
+  const brlP = v => v == null ? '—' : 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const pctP = v => v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+  const clsP = v => v == null ? 'neu' : v > 0 ? 'pos' : v < 0 ? 'neg' : 'neu';
+
+  // HC por verba
+  const vhc = p.verba_hc;
+  const tbody_hc = document.getElementById('tbody-hc-verba');
+  if (tbody_hc) {
+    tbody_hc.innerHTML = Object.entries(vhc)
+      .sort((a,b) => b[1].hc_mar - a[1].hc_mar)
+      .map(([verba, v]) => {
+        const dhc = v.hc_mar - v.hc_fev;
+        const dval = v.val_mar - v.val_fev;
+        const dvalPct = v.val_fev > 0 ? (dval / v.val_fev * 100) : null;
+        const ticket = v.hc_mar > 0 ? v.val_mar / v.hc_mar : null;
+        return `<tr>
+          <td class="bold">${verba}</td>
+          <td class="num">${v.hc_fev.toLocaleString('pt-BR')}</td>
+          <td class="num bold">${v.hc_mar.toLocaleString('pt-BR')}</td>
+          <td class="num"><span class="${clsP(dhc)}">${dhc >= 0 ? '+' : ''}${dhc}</span></td>
+          <td class="num">${brlP(v.val_fev)}</td>
+          <td class="num bold">${brlP(v.val_mar)}</td>
+          <td class="num"><span class="${clsP(dvalPct)}">${pctP(dvalPct)}</span></td>
+          <td class="num">${ticket ? brlP(ticket) : '—'}</td>
+        </tr>`;
+      }).join('') +
+      `<tr style="background:var(--pu-xl);font-weight:600">
+        <td class="bold" style="color:var(--pu)">TOTAL / MÉDIA</td>
+        <td class="num">${p.total_hc_fev.toLocaleString('pt-BR')}</td>
+        <td class="num" style="color:var(--pu)">${p.total_hc_mar.toLocaleString('pt-BR')}</td>
+        <td class="num"><span class="pos">+${(p.total_hc_mar - p.total_hc_fev)}</span></td>
+        <td colspan="4"></td>
+      </tr>`;
+  }
+
+  // HC por empresa
+  const ehc = p.emp_hc;
+  const tbody_emp = document.getElementById('tbody-hc-emp');
+  if (tbody_emp) {
+    tbody_emp.innerHTML = Object.entries(ehc)
+      .sort((a,b) => b[1].hc_mar - a[1].hc_mar)
+      .map(([emp, v]) => {
+        const dhc = v.hc_mar - v.hc_fev;
+        const dpct = v.hc_fev > 0 ? (dhc / v.hc_fev * 100) : null;
+        return `<tr>
+          <td class="bold">${emp}</td>
+          <td class="num">${v.hc_fev.toLocaleString('pt-BR')}</td>
+          <td class="num bold">${v.hc_mar.toLocaleString('pt-BR')}</td>
+          <td class="num"><span class="${clsP(dhc)}">${dhc >= 0 ? '+' : ''}${dhc}</span></td>
+          <td class="num"><span class="${clsP(dpct)}">${pctP(dpct)}</span></td>
+        </tr>`;
+      }).join('');
+  }
+
+  // Top aumentos
+  const tbody_aum = document.getElementById('tbody-aumento');
+  if (tbody_aum) {
+    tbody_aum.innerHTML = p.top_aumento.map(c => {
+      const verbas_changed = Object.entries(c.verbas)
+        .filter(([k,v]) => Math.abs(v.mar26 - v.fev26) > 0.01)
+        .map(([k,v]) => {
+          const d = v.mar26 - v.fev26;
+          return `<span style="font-size:10px;margin-right:6px;color:${d>0?'var(--red)':'var(--green)'}">${k} (${d>0?'+':''}${d.toFixed(0)})</span>`;
+        }).join('');
+      const dpct = c.delta_pct > 9999 ? '>9999%' : pctP(c.delta_pct);
+      return `<tr class="row-alert">
+        <td class="bold">${c.id}</td>
+        <td style="font-size:11px;color:var(--tx3)">${c.estab}</td>
+        <td class="num">${brlP(c.fev26)}</td>
+        <td class="num bold">${brlP(c.mar26)}</td>
+        <td class="num neg">+${brlP(c.delta_abs)}</td>
+        <td class="num neg">${dpct}</td>
+        <td style="min-width:260px">${verbas_changed}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Top reduções
+  const tbody_red = document.getElementById('tbody-reducao');
+  if (tbody_red) {
+    tbody_red.innerHTML = p.top_reducao.map(c => {
+      const verbas_changed = Object.entries(c.verbas)
+        .filter(([k,v]) => Math.abs(v.mar26 - v.fev26) > 0.01)
+        .map(([k,v]) => {
+          const d = v.mar26 - v.fev26;
+          return `<span style="font-size:10px;margin-right:6px;color:${d>0?'var(--red)':'var(--green)'}">${k} (${d>0?'+':''}${d.toFixed(0)})</span>`;
+        }).join('');
+      return `<tr class="row-warn">
+        <td class="bold">${c.id}</td>
+        <td style="font-size:11px;color:var(--tx3)">${c.estab}</td>
+        <td class="num">${brlP(c.fev26)}</td>
+        <td class="num bold">${brlP(c.mar26)}</td>
+        <td class="num pos">${brlP(c.delta_abs)}</td>
+        <td class="num pos">${pctP(c.delta_pct)}</td>
+        <td style="min-width:260px">${verbas_changed}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Novos
+  const tbody_nov = document.getElementById('tbody-novos');
+  if (tbody_nov) {
+    tbody_nov.innerHTML = p.novos_list.map(c => {
+      const verbas_str = Object.entries(c.verbas)
+        .filter(([k,v]) => v.mar26 > 0)
+        .map(([k,v]) => `<span style="font-size:10px;color:var(--green);margin-right:6px">${k} (R$${v.mar26.toFixed(0)})</span>`)
+        .join('');
+      return `<tr>
+        <td class="bold">${c.id}</td>
+        <td style="font-size:11px;color:var(--tx3)">${c.estab}</td>
+        <td class="num bold" style="color:var(--green)">${brlP(c.mar26)}</td>
+        <td style="min-width:260px">${verbas_str}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Desligamentos
+  const tbody_des = document.getElementById('tbody-deslig');
+  if (tbody_des) {
+    tbody_des.innerHTML = p.deslig_list.map(c => {
+      const verbas_str = Object.entries(c.verbas)
+        .filter(([k,v]) => v.fev26 > 0)
+        .map(([k,v]) => `<span style="font-size:10px;color:var(--red);margin-right:6px">${k} (R$${v.fev26.toFixed(0)})</span>`)
+        .join('');
+      return `<tr>
+        <td class="bold">${c.id}</td>
+        <td style="font-size:11px;color:var(--tx3)">${c.estab}</td>
+        <td class="num bold" style="color:var(--red)">${brlP(c.fev26)}</td>
+        <td style="min-width:260px">${verbas_str}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+// ── Render pessoas on load ──
+renderPessoas();
 </script>
 </body>
 </html>
