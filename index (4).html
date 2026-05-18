@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PES · Benefits Analyzer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --pu: #820AD1;
+  --pu-l: #9B2DE0;
+  --pu-xl: #F3E8FF;
+  --bg: #F7F8FA;
+  --bg2: #FFFFFF;
+  --bg3: #F0F2F5;
+  --bg4: #E8EBF0;
+  --bd: #E2E5EB;
+  --bd2: #D0D5DF;
+  --tx: #0D0F14;
+  --tx2: #525C70;
+  --tx3: #8C96A8;
+  --tx4: #B8BEC9;
+  --green: #0D7A54;
+  --green-bg: #E6F7F1;
+  --green-bd: #A8DFC9;
+  --red: #C0392B;
+  --red-bg: #FDECEA;
+  --red-bd: #F5B7B1;
+  --yellow: #7D5A00;
+  --yellow-bg: #FFF8E1;
+  --yellow-bd: #FFD54F;
+  --blue: #1565C0;
+  --blue-bg: #E3F2FD;
+  --blue-bd: #90CAF9;
+  --sidebar-w: 220px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  min-height: 100vh;
+  display: flex;
+}
+
+/* ── SIDEBAR ── */
+#sidebar {
+  width: var(--sidebar-w);
+  min-height: 100vh;
+  background: var(--bg2);
+  border-right: 1px solid var(--bd);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+
+.logo-area {
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid var(--bd);
+}
+.logo-row {
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-badge {
+  background: var(--pu);
+  color: white;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 1px;
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+.logo-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tx);
+  letter-spacing: -.2px;
+}
+.logo-sub {
+  font-size: 10px;
+  color: var(--tx3);
+  margin-top: 4px;
+  margin-left: 2px;
+}
+
+.sidebar-section {
+  padding: 16px 12px 8px;
+}
+.sidebar-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--tx4);
+  padding: 0 8px;
+  margin-bottom: 6px;
+}
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--tx2);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all .14s;
+  margin-bottom: 2px;
+}
+.sidebar-item:hover { background: var(--bg3); color: var(--tx); }
+.sidebar-item.active { background: var(--pu-xl); color: var(--pu); font-weight: 600; }
+.sidebar-item.active .si-dot { background: var(--pu); }
+.si-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--tx4);
+  flex-shrink: 0;
+}
+.si-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  background: var(--bg3);
+  border: 1px solid var(--bd2);
+  padding: 1px 6px;
+  border-radius: 10px;
+  color: var(--tx3);
+}
+.sidebar-item.active .si-badge {
+  background: rgba(130,10,209,.1);
+  border-color: rgba(130,10,209,.2);
+  color: var(--pu);
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--bd);
+  margin: 8px 12px;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 12px;
+  border-top: 1px solid var(--bd);
+}
+.sidebar-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--bd);
+  background: var(--bg3);
+  color: var(--tx2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .14s;
+  text-align: left;
+}
+.sidebar-btn:hover { background: var(--bg4); color: var(--tx); }
+.sidebar-btn.primary {
+  background: var(--pu);
+  color: white;
+  border-color: var(--pu);
+  margin-bottom: 6px;
+}
+.sidebar-btn.primary:hover { background: var(--pu-l); }
+
+/* ── MAIN CONTENT ── */
+#content {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOP BAR ── */
+#topbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--bd);
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tx);
+}
+.topbar-meta {
+  font-size: 11px;
+  color: var(--tx3);
+  margin-top: 2px;
+}
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .14s;
+  border: 1px solid var(--bd);
+  background: var(--bg2);
+  color: var(--tx2);
+}
+.btn:hover { background: var(--bg3); color: var(--tx); }
+.btn.primary { background: var(--pu); color: white; border-color: var(--pu); }
+.btn.primary:hover { background: var(--pu-l); }
+
+/* ── PAGE ── */
+#page {
+  padding: 28px 32px 60px;
+  flex: 1;
+}
+
+/* ── VIEWS ── */
+.view { display: none; flex-direction: column; gap: 22px; }
+.view.active { display: flex; }
+
+/* ── SECTION HEADER ── */
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sec-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx);
+}
+.sec-meta { font-size: 11px; color: var(--tx3); }
+
+/* ── KPI GRID ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.kpi {
+  background: var(--bg2);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  padding: 16px 18px;
+  position: relative;
+}
+.kpi-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.kpi-lbl { font-size: 11px; font-weight: 500; color: var(--tx3); }
+.kpi-icon {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  background: var(--bg3);
+}
+.kpi-val { font-size: 20px; font-weight: 700; color: var(--tx); line-height: 1; margin-bottom: 4px; }
+.kpi-sub { font-size: 11px; color: var(--tx3); }
+.kpi-bar { height: 3px; background: var(--bg4); border-radius: 2px; overflow: hidden; margin-top: 10px; }
+.kpi-bar-f { height: 100%; border-radius: 2px; }
+
+/* ── TAG ── */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  white-space: nowrap;
+}
+.tag-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+.tag-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+.tag-yellow { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow-bd); }
+.tag-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }
+.tag-gray { background: var(--bg3); color: var(--tx3); border: 1px solid var(--bd2); }
+.tag-pu { background: var(--pu-xl); color: var(--pu); border: 1px solid rgba(130,10,209,.2); }
+
+/* ── CARD ── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.card-head {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--bd);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg3);
+}
+.card-title { font-size: 12px; font-weight: 600; color: var(--tx); }
+
+/* ── TABLE ── */
+.tscroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th {
+  padding: 9px 14px;
+  text-align: left;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+  color: var(--tx3);
+  font-weight: 600;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--bd);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--bd);
+  color: var(--tx2);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #FAFBFC; }
+.num { font-family: 'JetBrains Mono', monospace; text-align: right; font-size: 12px; }
+.bold { font-weight: 600; color: var(--tx); }
+.pos { color: var(--green); font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; }
+.neg { color: var(--red); font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; }
+.neu { color: var(--tx3); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+.row-alert { background: #FFF9F9 !important; }
+.row-alert td { color: var(--tx) !important; }
+.row-warn { background: #FFFDF0 !important; }
+
+/* ── EMPRESA ── */
+.emp-grp { background: var(--bg2); border: 1px solid var(--bd); border-radius: 10px; overflow: hidden; margin-bottom: 8px; }
+.emp-head { padding: 12px 16px; background: var(--bg3); border-bottom: 1px solid var(--bd); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background .12s; }
+.emp-head:hover { background: var(--bg4); }
+.emp-name { font-size: 12px; font-weight: 600; color: var(--tx); }
+.emp-sub { font-size: 10px; color: var(--tx3); margin-top: 2px; }
+.emp-body { display: none; }
+.emp-body.open { display: block; }
+
+/* ── ALERT BOX ── */
+.alert-box {
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 12px;
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.alert-box.red { background: var(--red-bg); border: 1px solid var(--red-bd); color: var(--red); }
+.alert-box.yellow { background: var(--yellow-bg); border: 1px solid var(--yellow-bd); color: var(--yellow); }
+.alert-box.green { background: var(--green-bg); border: 1px solid var(--green-bd); color: var(--green); }
+.alert-title { font-weight: 700; margin-bottom: 2px; }
+
+/* ── HISTORY ── */
+.hist-card {
+  background: var(--bg2);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: all .14s;
+  display: flex; align-items: center; gap: 16px;
+}
+.hist-card:hover { border-color: var(--pu); box-shadow: 0 2px 8px rgba(130,10,209,.08); }
+.hist-month {
+  background: var(--pu-xl);
+  color: var(--pu);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 7px;
+  white-space: nowrap;
+  min-width: 72px;
+  text-align: center;
+}
+.hist-info { flex: 1; }
+.hist-title { font-size: 13px; font-weight: 600; color: var(--tx); margin-bottom: 3px; }
+.hist-sub { font-size: 11px; color: var(--tx3); }
+.hist-actions { display: flex; gap: 6px; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg3); }
+::-webkit-scrollbar-thumb { background: var(--bd2); border-radius: 3px; }
+
+/* ── TABS (within views) ── */
+.vtabs { display: flex; gap: 2px; border-bottom: 1px solid var(--bd); margin-bottom: 4px; }
+.vtab { padding: 8px 16px; font-size: 12px; font-weight: 500; color: var(--tx3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .14s; background: none; border-top: none; border-left: none; border-right: none; }
+.vtab:hover { color: var(--tx); }
+.vtab.active { color: var(--pu); border-bottom-color: var(--pu); font-weight: 600; }
+
+.sub-pane { display: none; flex-direction: column; gap: 16px; padding-top: 4px; }
+.sub-pane.active { display: flex; }
+
+/* ── REVISAR PANEL ── */
+#revisar-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.25);
+  z-index: 300;
+  display: none;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 70px 20px 20px;
+}
+#revisar-overlay.open { display: flex; }
+#revisar-panel {
+  background: var(--bg2);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  width: 360px;
+  max-height: calc(100vh - 100px);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0,0,0,.14);
+  animation: rpSlide .18s ease;
+}
+@keyframes rpSlide {
+  from { opacity:0; transform: translateX(16px); }
+  to   { opacity:1; transform: translateX(0); }
+}
+.rp-head {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--bd);
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.rp-title { font-size: 13px; font-weight: 700; color: var(--tx); }
+.rp-sub   { font-size: 11px; color: var(--tx3); margin-top: 2px; }
+.rp-close {
+  width: 26px; height: 26px; border-radius: 6px;
+  border: 1px solid var(--bd2); background: var(--bg3);
+  font-size: 12px; cursor: pointer; color: var(--tx3);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all .12s;
+}
+.rp-close:hover { background: var(--bg4); color: var(--tx); }
+.rp-body { padding: 12px 14px; overflow-y: auto; flex: 1; }
+.rp-selall {
+  font-size: 11px; color: var(--pu); cursor: pointer;
+  margin-bottom: 10px; display: inline-block;
+}
+.rp-selall:hover { text-decoration: underline; }
+.rp-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 7px;
+  cursor: pointer; transition: background .1s;
+  margin-bottom: 3px;
+}
+.rp-item:hover { background: var(--bg3); }
+.rp-item input[type="checkbox"] {
+  width: 15px; height: 15px;
+  accent-color: var(--yellow); cursor: pointer; flex-shrink: 0;
+}
+.rp-item-label { flex: 1; font-size: 12px; color: var(--tx); }
+.rp-item-cod { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--tx4); margin-right: 4px; }
+.rp-item-var { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; }
+.rp-foot {
+  padding: 12px 14px;
+  border-top: 1px solid var(--bd);
+  display: flex; gap: 8px;
+}
+
+/* Highlighted verba rows */
+tr.row-marcada td { background: #FFFDF0 !important; }
+tr.row-marcada td:first-child {
+  border-left: 3px solid var(--yellow-bd);
+}
+tr.row-marcada .bold:first-child::before {
+  content: '⚑ ';
+  color: var(--yellow);
+}
+
+/* Badge counter no botão Revisar */
+.revisar-cnt {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--yellow-bd); color: #5a3e00;
+  font-size: 10px; font-weight: 700;
+  width: 16px; height: 16px; border-radius: 50%;
+  margin-left: 4px;
+}
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 60px 20px; color: var(--tx3); }
+.empty-icon { font-size: 36px; margin-bottom: 12px; }
+.empty-title { font-size: 14px; font-weight: 600; color: var(--tx2); margin-bottom: 6px; }
+.empty-sub { font-size: 12px; }
+
+/* ── MODAL OVERLAY ── */
+#overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 200; display: none; align-items: center; justify-content: center; }
+#overlay.open { display: flex; }
+.modal { background: var(--bg2); border-radius: 12px; border: 1px solid var(--bd); padding: 24px; width: 380px; max-width: 95vw; }
+.modal-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.modal-sub { font-size: 12px; color: var(--tx3); margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+/* ── SHARE MODAL ── */
+.share-url-box {
+  display: flex; gap: 8px; align-items: center;
+  background: var(--bg3);
+  border: 1px solid var(--bd2);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 14px 0;
+}
+.share-url-box input {
+  flex: 1; border: none; background: transparent;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: var(--tx2); outline: none; min-width: 0;
+}
+.share-url-box button {
+  flex-shrink: 0; padding: 5px 12px;
+  border-radius: 6px; border: 1px solid var(--bd2);
+  background: var(--bg2); font-size: 11px; font-weight: 600;
+  cursor: pointer; color: var(--tx2); transition: all .12s;
+  white-space: nowrap;
+}
+.share-url-box button:hover { background: var(--pu); color: white; border-color: var(--pu); }
+.share-copy-msg { font-size: 11px; color: var(--green); font-weight: 600; display: none; margin-top: -8px; }
+
+/* ── EXPORT DROPDOWN ── */
+.dropdown { position: relative; display: inline-block; }
+.dropdown-menu {
+  position: absolute; top: calc(100% + 6px); right: 0;
+  background: var(--bg2); border: 1px solid var(--bd);
+  border-radius: 9px; box-shadow: 0 6px 24px rgba(0,0,0,.10);
+  min-width: 200px; z-index: 200; display: none;
+  overflow: hidden;
+}
+.dropdown-menu.open { display: block; }
+.dropdown-item {
+  padding: 10px 16px; font-size: 12px; font-weight: 500;
+  color: var(--tx2); cursor: pointer; transition: background .1s;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--bd);
+}
+.dropdown-item:last-child { border-bottom: none; }
+.dropdown-item:hover { background: var(--bg3); color: var(--tx); }
+.dropdown-item .di-icon { font-size: 14px; width: 20px; text-align: center; }
+.dropdown-item .di-label { flex: 1; }
+.dropdown-item .di-sub { font-size: 10px; color: var(--tx3); font-weight: 400; }
+
+/* ── UPLOAD DROP ZONE ── */
+.drop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 4px; }
+.drop-zone {
+  border: 2px dashed var(--bd2); border-radius: 10px;
+  padding: 24px 16px; text-align: center; cursor: pointer;
+  transition: all .18s; background: var(--bg); position: relative;
+}
+.drop-zone:hover { border-color: var(--pu); background: var(--pu-xl); }
+.drop-zone.ready { border-color: var(--green); border-style: solid; background: var(--green-bg); }
+.drop-zone input[type=file] { display: none; }
+.drop-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+.drop-label { font-size: 12px; font-weight: 600; color: var(--tx2); margin-bottom: 3px; }
+.drop-hint { font-size: 10px; color: var(--tx4); }
+.drop-fname { font-size: 10px; color: var(--green); margin-top: 5px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+/* ── STATUS BADGE ── */
+.status-badge { display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace; }
+.status-aprovado { background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd); }
+.status-revisar { background:var(--yellow-bg);color:var(--yellow);border:1px solid var(--yellow-bd); }
+.status-pendente { background:var(--bg3);color:var(--tx3);border:1px solid var(--bd2); }
+/* ── REVIEW PANEL ── */
+.review-panel { background:var(--yellow-bg);border:1px solid var(--yellow-bd);border-radius:10px;padding:16px 18px;margin-bottom:16px; }
+.review-panel-title { font-size:13px;font-weight:700;color:var(--yellow);margin-bottom:10px; }
+.review-item { display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--yellow-bd);font-size:12px; }
+.review-item:last-child { border-bottom:none; }
+.review-item-cod { font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--tx);min-width:44px; }
+.review-item-desc { flex:1;color:var(--tx2); }
+/* ── PEOPLE TAB ── */
+.people-kpi-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px; }
+.people-kpi { background:var(--bg2);border:1px solid var(--bd);border-radius:9px;padding:14px 16px; }
+.people-kpi-lbl { font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--tx3);margin-bottom:6px; }
+.people-kpi-val { font-size:20px;font-weight:700;color:var(--tx); }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.view.active { animation: fadeUp .25s ease; }
+
+/* ── ONBOARDING ── */
+#onboarding-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: linear-gradient(135deg, #F7F0FF 0%, #EFF6FF 50%, #F0FFF8 100%);
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeUp .35s ease;
+}
+.ob-card {
+  background: white;
+  border: 1px solid var(--bd);
+  border-radius: 18px;
+  padding: 48px 44px 40px;
+  width: 480px;
+  max-width: 95vw;
+  box-shadow: 0 8px 40px rgba(130,10,209,.10), 0 2px 8px rgba(0,0,0,.06);
+  text-align: center;
+}
+.ob-logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin-bottom: 32px;
+}
+.ob-logo-badge {
+  background: var(--pu); color: white;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500; font-size: 14px; letter-spacing: 1px;
+  padding: 6px 12px; border-radius: 7px;
+}
+.ob-logo-text { font-size: 15px; font-weight: 700; color: var(--tx); }
+.ob-wave { font-size: 44px; margin-bottom: 16px; display: block;
+  animation: wave 1.8s ease-in-out infinite; transform-origin: 70% 80%; }
+@keyframes wave {
+  0%,100% { transform: rotate(0deg); }
+  15% { transform: rotate(18deg); }
+  30% { transform: rotate(-8deg); }
+  45% { transform: rotate(16deg); }
+  60% { transform: rotate(-4deg); }
+}
+.ob-title {
+  font-size: 22px; font-weight: 700; color: var(--tx);
+  margin-bottom: 8px; line-height: 1.3;
+}
+.ob-sub {
+  font-size: 13px; color: var(--tx3); margin-bottom: 32px;
+  line-height: 1.6;
+}
+.ob-input-wrap {
+  position: relative; margin-bottom: 12px;
+}
+.ob-input {
+  width: 100%; padding: 14px 18px;
+  border: 2px solid var(--bd2); border-radius: 10px;
+  font-size: 15px; font-family: 'Inter', sans-serif;
+  color: var(--tx); background: var(--bg);
+  outline: none; transition: border-color .18s;
+  text-align: center;
+}
+.ob-input:focus { border-color: var(--pu); background: white; }
+.ob-input::placeholder { color: var(--tx4); }
+.ob-btn {
+  width: 100%; padding: 14px;
+  background: var(--pu); color: white;
+  border: none; border-radius: 10px;
+  font-size: 15px; font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer; transition: all .18s;
+  margin-top: 4px;
+}
+.ob-btn:hover { background: var(--pu-l); transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(130,10,209,.25); }
+.ob-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+.ob-skip {
+  margin-top: 16px; font-size: 11px; color: var(--tx4);
+  cursor: pointer; transition: color .14s;
+}
+.ob-skip:hover { color: var(--tx3); }
+.ob-privacy {
+  margin-top: 20px; font-size: 10px; color: var(--tx4);
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboarding-overlay">
+  <div class="ob-card">
+    <div class="ob-logo">
+      <div class="ob-logo-badge">PES</div>
+      <div class="ob-logo-text">Benefits Analyzer</div>
+    </div>
+    <span class="ob-wave">👋</span>
+    <div class="ob-title">Olá! Seja muito bem-vindo.</div>
+    <div class="ob-sub">
+      Como posso te chamar?<br>
+      Esse nome vai aparecer na sua tela sempre que você entrar.
+    </div>
+    <div class="ob-input-wrap">
+      <input
+        class="ob-input"
+        id="ob-name-input"
+        type="text"
+        placeholder="Seu nome ou apelido..."
+        maxlength="30"
+        autocomplete="off"
+        oninput="obCheckInput()"
+        onkeydown="if(event.key==='Enter') obConfirm()"
+      >
+    </div>
+    <button class="ob-btn" id="ob-btn" onclick="obConfirm()" disabled>
+      Entrar ✨
+    </button>
+    <div class="ob-skip" onclick="obConfirm(true)">Preferir não informar</div>
+    <div class="ob-privacy">
+      🔒 Seu nome fica salvo apenas no seu navegador.<br>
+      Nenhuma informação é enviada a servidores externos.
+    </div>
+  </div>
+</div>
+
+<!-- REVISAR VARIAÇÕES PANEL -->
+<div id="revisar-overlay" onclick="handleRevisarOverlayClick(event)">
+  <div id="revisar-panel">
+    <div class="rp-head">
+      <div>
+        <div class="rp-title">⚑ Revisar Variações</div>
+        <div class="rp-sub">Marque as verbas para análise aprofundada</div>
+      </div>
+      <button class="rp-close" onclick="closeRevisarPanel()">✕</button>
+    </div>
+    <div class="rp-body">
+      <span class="rp-selall" id="rp-selall-btn" onclick="revisarToggleAll()">Selecionar todas</span>
+      <div id="rp-list"></div>
+    </div>
+    <div class="rp-foot">
+      <button class="btn" style="flex:1;justify-content:center" onclick="closeRevisarPanel()">Cancelar</button>
+      <button class="btn" style="flex:1;justify-content:center;background:var(--yellow-bg);border-color:var(--yellow-bd);color:var(--yellow);" onclick="applyRevisarMarks()">Aplicar marcações</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="logo-area">
+    <div class="logo-row">
+      <div class="logo-badge">PES</div>
+      <div class="logo-title">Benefits Analyzer</div>
+    </div>
+    <div class="logo-sub">Payroll · Employee Solutions</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Análises Salvas</div>
+    <div id="sidebar-history">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <div class="sidebar-bottom">
+    <button class="sidebar-btn primary" onclick="navTo('nova')">+ Nova Análise</button>
+    <button class="sidebar-btn" onclick="showClearConfirm()">Limpar histórico</button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+  <div id="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Benefits Analyzer</div>
+      <div class="topbar-meta" id="topbar-meta">Selecione ou crie uma análise</div>
+    </div>
+    <div class="topbar-actions" id="topbar-actions"></div>
+  </div>
+
+  <div id="page">
+
+    <!-- VIEW: HOME -->
+    <div class="view active" id="view-home">
+      <div style="padding: 20px 0 10px;">
+        <div style="font-size:22px;font-weight:700;color:var(--tx);margin-bottom:6px;" id="home-welcome">Olá! 👋</div>
+        <div style="font-size:13px;color:var(--tx3);">Selecione uma análise salva no menu lateral ou crie uma nova.</div>
+      </div>
+      <div id="home-history-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;"></div>
+      <div id="home-empty" class="empty" style="display:none;">
+        <div class="empty-icon">📂</div>
+        <div class="empty-title">Nenhuma análise salva ainda</div>
+        <div class="empty-sub">Clique em "Nova Análise" para começar</div>
+      </div>
+    </div>
+
+    <!-- VIEW: NOVA -->
+    <div class="view" id="view-nova">
+      <div style="font-size:16px;font-weight:700;margin-bottom:4px;">Nova Análise</div>
+      <div style="font-size:12px;color:var(--tx3);margin-bottom:8px;">Cole os dados da análise em JSON ou use os dados de exemplo (MAR/26).</div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">📂 Upload de Arquivos (opcional)</span><span class="tag tag-gray">para análise por pessoa</span></div>
+        <div style="padding:16px 18px;">
+          <div style="font-size:12px;color:var(--tx3);margin-bottom:12px;">Faça upload dos arquivos .xls/.xlsx para habilitar a aba "Por Pessoas" com variações individuais.</div>
+          <div class="drop-grid">
+            <div class="drop-zone" id="dz-folha" onclick="document.getElementById('file-folha').click()">
+              <span class="drop-icon">📊</span>
+              <div class="drop-label">Folha de Pagamento</div>
+              <div class="drop-hint">.xls / .xlsx — clique ou arraste</div>
+              <div class="drop-fname" id="fname-folha"></div>
+              <input type="file" id="file-folha" accept=".xls,.xlsx" onchange="handleUpload('folha',this)">
+            </div>
+            <div class="drop-zone" id="dz-lanc" onclick="document.getElementById('file-lanc').click()">
+              <span class="drop-icon">📋</span>
+              <div class="drop-label">Lançamentos de Benefícios</div>
+              <div class="drop-hint">.xls / .xlsx — clique ou arraste</div>
+              <div class="drop-fname" id="fname-lanc"></div>
+              <input type="file" id="file-lanc" accept=".xls,.xlsx" onchange="handleUpload('lanc',this)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">Identificação da análise</span></div>
+        <div style="padding:18px;display:flex;flex-direction:column;gap:14px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Mês de Referência</label>
+              <input id="inp-mes" type="text" placeholder="ex: MAR/26"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Colaboradores</label>
+              <input id="inp-colab" type="text" placeholder="ex: 8.622"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Fonte / Arquivo</label>
+            <input id="inp-fonte" type="text" placeholder="ex: Folha_24032026"
+              style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Total Benefícios (R$)</label>
+              <input id="inp-total" type="number" placeholder="1508176.88"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">M1 Conformidade (%)</label>
+              <input id="inp-m1" type="number" step="0.01" placeholder="99.21"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Divergências Reais</label>
+              <input id="inp-div" type="number" placeholder="9"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">M2 Devoluções (%)</label>
+              <input id="inp-m2" type="number" step="0.01" placeholder="0.14"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Combinações Analisadas</label>
+              <input id="inp-comb" type="number" placeholder="3223"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Pendentes</label>
+              <input id="inp-pend" type="number" placeholder="6"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;padding-top:4px;">
+            <button class="btn primary" onclick="saveNew()">💾 Salvar Análise</button>
+            <button class="btn" onclick="loadMAR26Example()">Carregar exemplo MAR/26</button> <button type="button" onclick="loadABR26Example()" style="background:var(--pu);color:white;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px">Carregar exemplo ABR/26</button>
+            <button class="btn" onclick="navTo('home')">Cancelar</button>
+          </div>
+          <div id="save-msg" style="font-size:12px;color:var(--green);display:none;font-weight:600;">✓ Análise salva com sucesso!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: ANÁLISE (dashboard) -->
+    <div class="view" id="view-analise">
+
+      <!-- KPIs -->
+      <div class="kpi-grid" id="dash-kpis"></div>
+
+      <!-- Alertas rápidos -->
+      <div id="dash-alerts"></div>
+
+      <!-- TABS -->
+      <div>
+        <div class="vtabs">
+          <button class="vtab active" onclick="vt('resumo',this)">Resumo de Verbas</button>
+          <button class="vtab" onclick="vt('empresa',this)">Por Empresa</button>
+          <button class="vtab" onclick="vt('pessoas',this);renderPessoas()">👥 Por Pessoas</button>
+          <button class="vtab" onclick="vt('validacao',this)">Validação</button>
+        </div>
+
+      <!-- RESUMO -->
+        <div class="sub-pane active" id="vt-resumo">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Variação mensal por verba — OUT/25 → MAR/26</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button id="btn-hist-toggle" onclick="toggleHistCols()" style="padding:3px 10px;border-radius:6px;border:1px solid var(--bd2);background:var(--bg3);font-size:11px;font-weight:600;cursor:pointer;color:var(--tx3);transition:all .13s;" title="Mostrar/ocultar colunas históricas">＋ Histórico</button>
+                <span class="tag tag-gray" id="badge-verbas">18 verbas</span>
+              </div>
+            </div>
+            <div class="tscroll">
+              <table>
+                <thead><tr>
+                  <th>Cod.</th><th>Descrição</th><th>Clas.</th>
+                  <th class="num col-hist" style="display:none">OUT/25</th>
+                  <th class="num col-hist" style="display:none">NOV/25</th>
+                  <th class="num col-hist" style="display:none">DEZ/25</th>
+                  <th class="num col-hist" style="display:none">JAN/26</th>
+                  <th class="num">FEV/26</th><th class="num">MAR/26</th>
+                  <th class="num">Var. Mês</th><th class="num">Média 3M</th><th class="num">Var. 3M</th>
+                  <th class="num">Média 6M</th><th style="min-width:200px">Justificativa</th>
+                </tr></thead>
+                <tbody id="tbody-resumo"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- EMPRESA -->
+        <div class="sub-pane" id="vt-empresa">
+          <div id="emp-container"></div>
+        </div>
+
+        <!-- PESSOAS -->
+        <div class="sub-pane" id="vt-pessoas">
+
+          <!-- Sub-tabs within Pessoas -->
+          <div style="display:flex;gap:2px;border-bottom:1px solid var(--bd);margin-bottom:4px;">
+            <button class="vtab active" id="ptab-hc" onclick="ptab('hc',this)" style="font-size:11px;padding:7px 14px">HC por Verba</button>
+            <button class="vtab" id="ptab-emp" onclick="ptab('emp',this)" style="font-size:11px;padding:7px 14px">HC por Empresa</button>
+            <button class="vtab" id="ptab-aumento" onclick="ptab('aumento',this)" style="font-size:11px;padding:7px 14px">↑ Top Aumentos</button>
+            <button class="vtab" id="ptab-reducao" onclick="ptab('reducao',this)" style="font-size:11px;padding:7px 14px">↓ Top Reduções</button>
+            <button class="vtab" id="ptab-novos" onclick="ptab('novos',this)" style="font-size:11px;padding:7px 14px">✦ Novos</button>
+            <button class="vtab" id="ptab-deslig" onclick="ptab('deslig',this)" style="font-size:11px;padding:7px 14px">✕ Desligamentos</button>
+          </div>
+
+          <!-- KPIs row -->
+          <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+            <div class="kpi">
+              <div class="kpi-top"><div class="kpi-lbl">Total HC MAR/26</div><div class="kpi-icon">👥</div></div>
+              <div class="kpi-val">8.106</div>
+              <div class="kpi-sub">vs 8.363 em FEV/26</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><div class="kpi-lbl">Novos em MAR/26</div><div class="kpi-icon" style="background:var(--green-bg)">✦</div></div>
+              <div class="kpi-val" style="color:var(--green)">227</div>
+              <div class="kpi-sub">FEV=0, MAR>0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><div class="kpi-lbl">Desligamentos</div><div class="kpi-icon" style="background:var(--red-bg)">✕</div></div>
+              <div class="kpi-val" style="color:var(--red)">662</div>
+              <div class="kpi-sub">MAR=0, FEV>0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-top"><div class="kpi-lbl">Variação ≥ 20%</div><div class="kpi-icon" style="background:var(--yellow-bg)">⚑</div></div>
+              <div class="kpi-val" style="color:var(--yellow)">1.832</div>
+              <div class="kpi-sub">colaboradores ativos</div>
+            </div>
+          </div>
+
+          <!-- HC POR VERBA -->
+          <div class="sub-pane active" id="pp-hc">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">HC por Verba — FEV/26 → MAR/26</span>
+                <span class="tag tag-gray">headcount elegível por verba</span>
+              </div>
+              <div class="tscroll">
+                <table>
+                  <thead><tr>
+                    <th>Verba</th>
+                    <th class="num">HC FEV/26</th>
+                    <th class="num">HC MAR/26</th>
+                    <th class="num">Δ HC</th>
+                    <th class="num">Valor FEV/26</th>
+                    <th class="num">Valor MAR/26</th>
+                    <th class="num">Δ Valor</th>
+                    <th class="num">Ticket Médio MAR</th>
+                  </tr></thead>
+                  <tbody id="tbody-hc-verba"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- HC POR EMPRESA -->
+          <div class="sub-pane" id="pp-emp">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">HC por Empresa — FEV/26 → MAR/26</span>
+                <span class="tag tag-gray">colaboradores com ao menos 1 verba ativa</span>
+              </div>
+              <div class="tscroll">
+                <table>
+                  <thead><tr>
+                    <th>Empresa</th>
+                    <th class="num">HC FEV/26</th>
+                    <th class="num">HC MAR/26</th>
+                    <th class="num">Δ HC</th>
+                    <th class="num">Δ %</th>
+                  </tr></thead>
+                  <tbody id="tbody-hc-emp"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOP AUMENTOS -->
+          <div class="sub-pane" id="pp-aumento">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">Top 20 — Maiores Aumentos por Colaborador (ID)</span>
+                <span class="tag tag-red">excluindo novos</span>
+              </div>
+              <div class="tscroll">
+                <table>
+                  <thead><tr>
+                    <th>ID Global</th><th>Empresa</th>
+                    <th class="num">FEV/26</th><th class="num">MAR/26</th>
+                    <th class="num">Δ R$</th><th class="num">Δ %</th>
+                    <th>Verbas com variação</th>
+                  </tr></thead>
+                  <tbody id="tbody-aumento"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOP REDUÇÕES -->
+          <div class="sub-pane" id="pp-reducao">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">Top 20 — Maiores Reduções por Colaborador (ID)</span>
+                <span class="tag tag-yellow">excluindo desligamentos</span>
+              </div>
+              <div class="tscroll">
+                <table>
+                  <thead><tr>
+                    <th>ID Global</th><th>Empresa</th>
+                    <th class="num">FEV/26</th><th class="num">MAR/26</th>
+                    <th class="num">Δ R$</th><th class="num">Δ %</th>
+                    <th>Verbas com variação</th>
+                  </tr></thead>
+                  <tbody id="tbody-reducao"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- NOVOS -->
+          <div class="sub-pane" id="pp-novos">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">Novos em MAR/26 — 227 colaboradores (FEV=0, MAR>0)</span>
+                <span class="tag tag-green">top 20 por valor</span>
+              </div>
+              <div class="tscroll">
+                <table>
+                  <thead><tr>
+                    <th>ID Global</th><th>Empresa</th>
+                    <th class="num">MAR/26</th>
+                    <th>Verbas</th>
+                  </tr></thead>
+                  <tbody id="tbody-novos"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- DESLIGAMENTOS -->
+          <div class="sub-pane" id="pp-deslig">
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">Desligamentos — 662 colaboradores (MAR=0, FEV>0)</span>
+                <span class="tag tag-red">top 20 por valor</span>
+              </div>
+              <div class="tscroll">
+                <table>
+                  <thead><tr>
+                    <th>ID Global</th><th>Empresa</th>
+                    <th class="num">FEV/26</th>
+                    <th>Verbas</th>
+                  </tr></thead>
+                  <tbody id="tbody-deslig"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /vt-pessoas -->
+<!-- VALIDAÇÃO -->
+        <div class="sub-pane" id="vt-validacao">
+          <div class="kpi-grid" id="val-kpis"></div>
+
+          <!-- Sumário -->
+          <div class="card">
+            <div class="card-head"><span class="card-title">Sumário por Categoria</span></div>
+            <div class="tscroll">
+              <table>
+                <thead><tr><th>Categoria</th><th class="num">Qtd</th><th>Significado</th><th>Ação</th></tr></thead>
+                <tbody>
+                  <tr><td class="bold">✓ OK Total</td><td class="num bold" style="color:var(--green)">3.193</td><td style="color:var(--tx3)">Conferidos e corretos</td><td><span class="tag tag-green">Nenhuma</span></td></tr>
+                  <tr><td class="bold">P2 OK — 3807 = 3621</td><td class="num bold" style="color:var(--green)">1.383</td><td style="color:var(--tx3)">Folha 3807 igual a 3621</td><td><span class="tag tag-green">Nenhuma</span></td></tr>
+                  <tr class="row-warn"><td class="bold">⚠ Desconto Mês Seguinte</td><td class="num bold" style="color:var(--yellow)">21</td><td style="color:var(--tx3)">3808 abatido (parcial ou total) — sinalizado, não é erro</td><td><span class="tag tag-yellow">Monitorar</span></td></tr>
+                  <tr class="row-alert"><td class="bold">✗ Divergência 3807/3621</td><td class="num bold" style="color:var(--red)">3</td><td style="color:var(--tx3)">3807 ≠ 3621 sem 3808 que justifique</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                  <tr class="row-alert"><td class="bold">✗ Pendente Outras Verbas</td><td class="num bold" style="color:var(--red)">6</td><td style="color:var(--tx3)">Lançamento sem correspondência na folha</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                  <tr><td class="bold">3856 Só Folha (OK)</td><td class="num bold" style="color:var(--blue)">109</td><td style="color:var(--tx3)">Múltiplos de R$ 879 — regra correta</td><td><span class="tag tag-blue">OK</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- DIV 3807 -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Divergências 3807/3621 — sem 3808 que justifique</span>
+              <span class="tag tag-red">3 divergências</span>
+            </div>
+            <div class="tscroll">
+              <table>
+                <thead><tr>
+                  <th>ID Global</th><th class="num">Lanç. 3807</th><th class="num">Folha 3807</th>
+                  <th class="num">Folha 3621</th><th class="num">Folha 3808</th><th>Observação</th><th>Status</th>
+                </tr></thead>
+                <tbody>
+                  <tr class="row-alert"><td class="bold">614</td><td class="num neu">—</td><td class="num neu">R$ 0,00</td><td class="num neg">R$ 930,29</td><td class="num neu">—</td><td style="font-size:11px;color:var(--tx2)">3807 = R$ 0,00 dif. de 3621 = R$ 930,29 sem 3808</td><td><span class="tag tag-red">DIVERGÊNCIA</span></td></tr>
+                  <tr class="row-alert"><td class="bold">3494</td><td class="num pos">R$ 2,58</td><td class="num neu">—</td><td class="num neu">—</td><td class="num neu">—</td><td style="font-size:11px;color:var(--tx2)">3807 sem correspondência na folha 3621</td><td><span class="tag tag-red">DIVERGÊNCIA</span></td></tr>
+                  <tr class="row-alert"><td class="bold">7215</td><td class="num pos">R$ 57,56</td><td class="num neu">—</td><td class="num neu">—</td><td class="num neu">—</td><td style="font-size:11px;color:var(--tx2)">3807 sem correspondência na folha 3621</td><td><span class="tag tag-red">DIVERGÊNCIA</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- DESC PARCIAL -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Desconto Mês Seguinte — 3808 cobre parcialmente (amostra)</span>
+              <span class="tag tag-yellow">3 parciais de 21</span>
+            </div>
+            <div class="tscroll">
+              <table>
+                <thead><tr>
+                  <th>ID</th><th>Nome</th><th class="num">Folha 3807</th><th class="num">Folha 3621</th><th class="num">Folha 3808</th><th>Observação</th><th>Status</th>
+                </tr></thead>
+                <tbody>
+                  <tr class="row-warn"><td class="bold">52716</td><td>ANGELICA CAPOVILLA ROMAN</td><td class="num">R$ 2.121,12</td><td class="num">R$ 583,80</td><td class="num" style="color:var(--yellow)">R$ 1.869,11</td><td style="font-size:11px">3808 cobre parte (R$ 2.121 vs R$ 583)</td><td><span class="tag tag-yellow">Desc. Parcial</span></td></tr>
+                  <tr class="row-warn"><td class="bold">496</td><td>ERIC TORTI</td><td class="num">R$ 517,81</td><td class="num neu">—</td><td class="num" style="color:var(--yellow)">R$ 607,52</td><td style="font-size:11px">3808 cobre parte (R$ 518 vs R$ 0)</td><td><span class="tag tag-yellow">Desc. Parcial</span></td></tr>
+                  <tr class="row-warn"><td class="bold">681</td><td>SINARA SANTOS SILVA</td><td class="num">R$ 330,69</td><td class="num neu">—</td><td class="num" style="color:var(--yellow)">R$ 500,94</td><td style="font-size:11px">3808 cobre parte (R$ 331 vs R$ 0)</td><td><span class="tag tag-yellow">Desc. Parcial</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PENDENTES -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Lançamentos sem correspondência na folha</span>
+              <span class="tag tag-red">6 pendentes</span>
+            </div>
+            <div class="tscroll">
+              <table>
+                <thead><tr><th>ID Global</th><th>Nome</th><th>Cod.</th><th>Descrição</th><th class="num">Val. Lançamento</th><th>Ação</th></tr></thead>
+                <tbody>
+                  <tr class="row-alert"><td class="bold">69127</td><td>ROBERTA ALMEIDA BELEM DE OLIVEIRA</td><td>5814</td><td>Dev. Assistência Médica</td><td class="num neg">R$ 1.785,00</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                  <tr class="row-alert"><td class="bold">64316</td><td>CAROLINA SOUZA CARNEIRO</td><td>5814</td><td>Dev. Assistência Médica</td><td class="num neg">R$ 595,00</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                  <tr class="row-alert"><td class="bold">58173</td><td>FELIPE FREITAS DE MIRANDA</td><td>5814</td><td>Dev. Assistência Médica</td><td class="num neg">R$ 595,00</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                  <tr class="row-alert"><td class="bold">54864</td><td>AMANDA SILVA DOS SANTOS</td><td>5816</td><td>Devolução de Odonto</td><td class="num neg">R$ 1.471,80</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                  <tr class="row-alert"><td class="bold">27831</td><td>RACHEL PACHECO GUIMARAES</td><td>3961</td><td>Dev Co-part. Assist. Médica</td><td class="num neg">R$ 242,77</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                  <tr class="row-alert"><td class="bold">3593</td><td>GUILHERME ANTONIO GURGEL PRADO</td><td>5814</td><td>Dev. Assistência Médica</td><td class="num neg">R$ 2.975,00</td><td><span class="tag tag-red">Verificar</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div><!-- /vt-validacao -->
+      </div>
+
+    </div><!-- /view-analise -->
+
+    <!-- VIEW: HISTÓRICO -->
+    <div class="view" id="view-historico">
+      <div style="font-size:16px;font-weight:700;margin-bottom:4px;">Histórico de Análises</div>
+      <div style="font-size:12px;color:var(--tx3);">Todas as análises salvas por período.</div>
+      <div id="hist-grid" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div id="hist-empty" class="empty" style="display:none;">
+        <div class="empty-icon">📂</div>
+        <div class="empty-title">Sem histórico</div>
+        <div class="empty-sub">Salve análises para visualizá-las aqui</div>
+      </div>
+    </div>
+
+  </div><!-- /page -->
+</div><!-- /content -->
+
+<!-- APROVAÇÃO MODAL -->
+<div id="aprovacao-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:300;display:none;align-items:center;justify-content:center;">
+  <div class="modal" style="width:420px;">
+    <div class="modal-title">✓ Aprovar Análise</div>
+    <div class="modal-sub">Confirme os dados antes de aprovar. A aprovação fica registrada no histórico.</div>
+    <div style="margin:16px 0;">
+      <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Aprovado por</label>
+      <input id="aprovacao-nome" type="text" placeholder="Seu nome completo"
+        style="width:100%;padding:9px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="font-size:11px;font-weight:600;color:var(--tx2);display:block;margin-bottom:5px;">Observação (opcional)</label>
+      <textarea id="aprovacao-obs" placeholder="Ex: Conferido e alinhado com gestão..." rows="3"
+        style="width:100%;padding:9px 12px;border:1px solid var(--bd2);border-radius:7px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--tx);outline:none;resize:none;"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeAprovacaoModal()">Cancelar</button>
+      <button class="btn primary" onclick="confirmarAprovacao()" style="background:var(--green);border-color:var(--green);">✓ Confirmar Aprovação</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div id="share-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:300;display:none;align-items:center;justify-content:center;">
+  <div class="modal" style="width:460px;">
+    <div class="modal-title">Compartilhar Análise</div>
+    <div class="modal-sub">O link abaixo contém os dados desta análise e pode ser aberto em qualquer navegador.</div>
+    <div class="share-url-box">
+      <input id="share-url-input" readonly type="text" value="">
+      <button onclick="copyShareUrl()">Copiar link</button>
+    </div>
+    <div class="share-copy-msg" id="share-copy-msg">✓ Link copiado!</div>
+    <div style="font-size:11px;color:var(--tx3);margin-top:8px;line-height:1.6;">
+      ⚠ O link inclui todos os dados da análise. Compartilhe somente com pessoas autorizadas.
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeShareModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div id="overlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Confirmar ação</div>
+    <div class="modal-sub" id="modal-sub">Tem certeza?</div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn primary" id="modal-confirm-btn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────
+// DATA — MAR/26
+// ─────────────────────────────────────
+const MAR26_DATA = {
+  mes:'MAR/26', fonte:'Folha_24032026', colab:'8.622', linhas:'16.638',
+  total_mar:1508176.88, total_fev:1031921.93,
+  m1_conf:99.21, m1_div:9, m1_ok:true,
+  m2_pct:0.14, m2_ok:true,
+  n_verbas:18, n_empresas:11, n_comb:3223,
+  pendentes:6, desc_parcial:21, div3807:3, s3856:109,
+  verbas:[
+    {cod:'912',desc:'Aux. Creche',clas:'PGTO',out25:383421.64,nov25:344113.53,dez25:365038.34,jan26:573479.2,fev26:427029.96,mar26:505560.21,var_mes:0.1839,media3m:502023.12,var3m:0.0070,media6m:433107.15,var6m:0.1673,just:'Crescimento de +18.4% vs FEV/26.'},
+    {cod:'5322',desc:'Seguros - Custo Empresa',clas:'OUTRO',out25:297193.95,nov25:301590.94,dez25:303120.37,jan26:304592.66,fev26:304461.9,mar26:319059.74,var_mes:0.0479,media3m:309371.43,var3m:0.0313,media6m:305003.26,var6m:0.0461,just:'Variação dentro do esperado.'},
+    {cod:'3807',desc:'Coparticipação (Importação)',clas:'OUTRO',out25:59656.95,nov25:61673.75,dez25:8269.72,jan26:71932.62,fev26:21499.12,mar26:211722.67,var_mes:8.8480,media3m:101718.14,var3m:1.0815,media6m:72459.14,var6m:1.9220,just:'Alta de +884.8%. Verificar novos elegíveis.'},
+    {cod:'3621',desc:'Co-part. Assist. Médica',clas:'DESC',out25:59558.45,nov25:60797.58,dez25:8772.32,jan26:71132.15,fev26:21981.39,mar26:206935.82,var_mes:8.4141,media3m:100016.45,var3m:1.0690,media6m:71529.62,var6m:1.8930,just:'Alta de +841.4%. Verificar novos elegíveis.'},
+    {cod:'3856',desc:'Aux. Fig. Parentais c/ filho def.',clas:'PGTO',out25:94896,nov25:104601,dez25:108996,jan26:110754,fev26:113391,mar26:118665,var_mes:0.0465,media3m:114270,var3m:0.0385,media6m:108550.5,var6m:0.0932,just:'Variação dentro do esperado.'},
+    {cod:'3857',desc:'Aux. Retroativo Fig. Parentais',clas:'PGTO',out25:21244.24,nov25:109353.95,dez25:48425.39,jan26:25639.24,fev26:45504.62,mar26:46530.31,var_mes:0.0225,media3m:39224.72,var3m:0.1862,media6m:49449.63,var6m:-0.0590,just:'Variação dentro do esperado.'},
+    {cod:'3625',desc:'Desconto de Idiomas',clas:'DESC',out25:41250,nov25:54000,dez25:60150,jan26:42000,fev26:39000,mar26:31950,var_mes:-0.1808,media3m:37650,var3m:-0.1514,media6m:44725,var6m:-0.2856,just:'Redução de -18.1% vs FEV/26.'},
+    {cod:'5905',desc:'VT - Total Utilizado',clas:'OUTRO',out25:24122.26,nov25:23003.36,dez25:20964.38,jan26:20564.9,fev26:26095.16,mar26:29372.24,var_mes:0.1256,media3m:25344.1,var3m:0.1589,media6m:24020.38,var6m:0.2228,just:'Crescimento de +12.6% vs FEV/26.'},
+    {cod:'5903',desc:'VT - Custo Empresa',clas:'OUTRO',out25:11547.96,nov25:10846.8,dez25:9430.77,jan26:9158.11,fev26:13596.73,mar26:16371.92,var_mes:0.2041,media3m:13042.25,var3m:0.2553,media6m:11825.38,var6m:0.3845,just:'Crescimento de +20.4% vs FEV/26.'},
+    {cod:'5901',desc:'Vale Transporte',clas:'DESC',out25:12574.3,nov25:12156.56,dez25:11533.61,jan26:11406.79,fev26:12498.43,mar26:13000.32,var_mes:0.0402,media3m:12301.85,var3m:0.0568,media6m:12195,var6m:0.0660,just:'Variação dentro do esperado.'},
+    {cod:'3808',desc:'Copart. pendente de desconto',clas:'OUTRO',out25:1328.83,nov25:4639.32,dez25:1897.91,jan26:7451.07,fev26:1533.9,mar26:6308.9,var_mes:3.1130,media3m:5097.96,var3m:0.2375,media6m:3859.99,var6m:0.6344,just:'Alta de +311.3%. Verificar novos elegíveis.'},
+    {cod:'3018',desc:'Pgto. Vale Transporte',clas:'PGTO',out25:222.6,nov25:0,dez25:0,jan26:331.1,fev26:4127.94,mar26:2399.75,var_mes:-0.4187,media3m:2286.26,var3m:0.0496,media6m:1180.23,var6m:1.0333,just:'Queda relevante -41.9%. Revisar antes do fechamento.'},
+    {cod:'3663',desc:'Dev. Desc. de Idiomas',clas:'PGTO',out25:600,nov25:300,dez25:71100,jan26:300,fev26:600,mar26:300,var_mes:-0.5,media3m:400,var3m:-0.25,media6m:12200,var6m:-0.9754,just:'Queda relevante -50.0%. Revisar antes do fechamento.'},
+    {cod:'3650',desc:'Assist. Médica Mês Anterior',clas:'DESC',out25:0,nov25:0,dez25:551.78,jan26:551.78,fev26:551.78,mar26:0,var_mes:-1,media3m:367.85,var3m:-1,media6m:275.89,var6m:-1,just:'CRÍTICO: queda -100%. Verificar lançamento.'},
+    {cod:'5904',desc:'Dev. Vale Transporte',clas:'PGTO',out25:2283.08,nov25:0,dez25:0,jan26:0,fev26:50,mar26:0,var_mes:-1,media3m:16.67,var3m:-1,media6m:388.85,var6m:-1,just:'CRÍTICO: queda -100%. Verificar lançamento.'},
+    {cod:'3111',desc:'Aux. Creche Retroativo',clas:'PGTO',out25:0,nov25:1209,dez25:0,jan26:0,fev26:0,mar26:0,var_mes:null,media3m:0,var3m:null,media6m:201.5,var6m:-1,just:'Variação dentro do esperado.'},
+    {cod:'3961',desc:'Dev Co-part. Assist. Médica',clas:'PGTO',out25:0,nov25:0,dez25:0,jan26:420,fev26:0,mar26:0,var_mes:null,media3m:140,var3m:-1,media6m:70,var6m:-1,just:'Variação dentro do esperado.'},
+    {cod:'5816',desc:'Dev. Assist. Odontológica',clas:'PGTO',out25:0,nov25:0,dez25:0,jan26:48.76,fev26:0,mar26:0,var_mes:null,media3m:16.25,var3m:-1,media6m:8.13,var6m:-1,just:'Variação dentro do esperado.'}
+  ],
+  empresas:[
+    {nome:'NU FINANCEIRA S A',verbas:[{tipo:'Aux. Parentais',cod:'3856',fev26:71199,mar26:72957,var_mes:0.025},{tipo:'Aux. Parentais',cod:'3857',fev26:36027.62,mar26:10356,var_mes:-0.713},{tipo:'Auxilio Creche',cod:'912',fev26:193653.45,mar26:237903.8,var_mes:0.229},{tipo:'Copart. Saúde',cod:'3807',fev26:10966.75,mar26:92974.15,var_mes:7.478},{tipo:'Copart. Saúde',cod:'3621',fev26:11521.04,mar26:88949.49,var_mes:6.721},{tipo:'Copart. Saúde',cod:'3808',fev26:343.65,mar26:4356.45,var_mes:11.677},{tipo:'Idiomas',cod:'3625',fev26:13050,mar26:10050,var_mes:-0.230},{tipo:'Seguros',cod:'5322',fev26:110601.57,mar26:117066.7,var_mes:0.059},{tipo:'Vale Transporte',cod:'5905',fev26:20866.42,mar26:22709.52,var_mes:0.088}],total_mar:682732.38,total_fev:493406.58},
+    {nome:'NU PAGAMENTOS S A',verbas:[{tipo:'Aux. Parentais',cod:'3857',fev26:9477,mar26:30900.31,var_mes:2.261},{tipo:'Aux. Parentais',cod:'3856',fev26:26370,mar26:28128,var_mes:0.067},{tipo:'Auxilio Creche',cod:'912',fev26:130903,mar26:138244.17,var_mes:0.056},{tipo:'Copart. Saúde',cod:'3621',fev26:4559.56,mar26:64606.39,var_mes:13.169},{tipo:'Copart. Saúde',cod:'3807',fev26:4559.56,mar26:64292.25,var_mes:13.101},{tipo:'Idiomas',cod:'3625',fev26:16200,mar26:13050,var_mes:-0.194},{tipo:'Seguros',cod:'5322',fev26:102212.77,mar26:108013.88,var_mes:0.057}],total_mar:454570.24,total_fev:299748.75},
+    {nome:'NU BRASIL TECNOLOGIA LTDA',verbas:[{tipo:'Aux. Parentais',cod:'3856',fev26:11427,mar26:12306,var_mes:0.077},{tipo:'Auxilio Creche',cod:'912',fev26:74438.36,mar26:95557.24,var_mes:0.284},{tipo:'Copart. Saúde',cod:'3807',fev26:4108.2,mar26:36987.99,var_mes:8.004},{tipo:'Copart. Saúde',cod:'3621',fev26:4036.18,mar26:36247.57,var_mes:7.981},{tipo:'Idiomas',cod:'3625',fev26:6600,mar26:6150,var_mes:-0.068},{tipo:'Seguros',cod:'5322',fev26:68362.9,mar26:70366.43,var_mes:0.029}],total_mar:265223.53,total_fev:175337.19},
+    {nome:'NU INVESTIMENTOS S.A.',verbas:[{tipo:'Aux. Parentais',cod:'3856',fev26:2637,mar26:2637,var_mes:0},{tipo:'Auxilio Creche',cod:'912',fev26:15417.15,mar26:16720,var_mes:0.085},{tipo:'Copart. Saúde',cod:'3621',fev26:523.3,mar26:8829.83,var_mes:15.87},{tipo:'Copart. Saúde',cod:'3807',fev26:523.3,mar26:8829.83,var_mes:15.87},{tipo:'Seguros',cod:'5322',fev26:11086.51,mar26:11363.41,var_mes:0.025}],total_mar:49772.79,total_fev:31729.98},
+    {nome:'NU CRYPTO LTDA',verbas:[{tipo:'Auxilio Creche',cod:'912',fev26:10594,mar26:10100,var_mes:-0.047},{tipo:'Copart. Saúde',cod:'3621',fev26:468.92,mar26:2252.76,var_mes:3.804},{tipo:'Copart. Saúde',cod:'3807',fev26:468.92,mar26:2252.76,var_mes:3.804},{tipo:'Idiomas',cod:'3625',fev26:900,mar26:600,var_mes:-0.333},{tipo:'Seguros',cod:'5322',fev26:6189.64,mar26:6407.48,var_mes:0.035}],total_mar:22598.32,total_fev:19114.14},
+    {nome:'NUCOMMERCE LTDA',verbas:[{tipo:'Aux. Parentais',cod:'3856',fev26:879,mar26:1758,var_mes:1.0},{tipo:'Auxilio Creche',cod:'912',fev26:704,mar26:3251,var_mes:3.618},{tipo:'Copart. Saúde',cod:'3621',fev26:19.32,mar26:3007.56,var_mes:154.67},{tipo:'Idiomas',cod:'3625',fev26:300,mar26:300,var_mes:0},{tipo:'Seguros',cod:'5322',fev26:2926.37,mar26:2606.09,var_mes:-0.109}],total_mar:17446.21,total_fev:4848.01},
+    {nome:'OLIVIA AI DO BRASIL',verbas:[{tipo:'Aux. Parentais',cod:'3856',fev26:879,mar26:879,var_mes:0},{tipo:'Auxilio Creche',cod:'912',fev26:704,mar26:704,var_mes:0},{tipo:'Copart. Saúde',cod:'3621',fev26:527.57,mar26:2303.89,var_mes:3.367},{tipo:'Seguros',cod:'5322',fev26:172.98,mar26:189.26,var_mes:0.094}],total_mar:6980.04,total_fev:3411.12},
+    {nome:'NU ASSET MANAGEMENT LTDA',verbas:[{tipo:'Copart. Saúde',cod:'3807',fev26:211.64,mar26:773.26,var_mes:2.654},{tipo:'Copart. Saúde',cod:'3621',fev26:211.64,mar26:437.35,var_mes:1.067},{tipo:'Seguros',cod:'5322',fev26:1206.33,mar26:1274.84,var_mes:0.057}],total_mar:3249.76,total_fev:1629.61},
+    {nome:'NU CANAIS LTDA',verbas:[{tipo:'Auxilio Creche',cod:'912',fev26:616,mar26:1848,var_mes:2.0},{tipo:'Copart. Saúde',cod:'3621',fev26:0,mar26:82.75,var_mes:null},{tipo:'Seguros',cod:'5322',fev26:1184.12,mar26:1231.89,var_mes:0.040}],total_mar:3245.39,total_fev:1800.12},
+    {nome:'NUPAY FOR BUSINESS LTDA',verbas:[{tipo:'Auxilio Creche',cod:'912',fev26:0,mar26:1232,var_mes:null},{tipo:'Copart. Saúde',cod:'3807',fev26:113.86,mar26:218.23,var_mes:0.917},{tipo:'Seguros',cod:'5322',fev26:478.63,mar26:499.68,var_mes:0.044}],total_mar:2318.14,total_fev:856.35},
+    {nome:'PROVU SERVIÇOS',verbas:[{tipo:'Seguros',cod:'5322',fev26:40.08,mar26:40.08,var_mes:0}],total_mar:40.08,total_fev:40.08}
+  ]
+};
+const ABR26_DATA = {"mes":"ABR/26","fonte":"Folha_27042026","colab":"8.125","linhas":"10.313","total_mar":1097702.83,"total_fev":1441434.23,"m1_conf":97.75,"m1_div":11,"m1_ok":false,"m2_pct":0.08,"m2_ok":true,"n_verbas":18,"n_empresas":11,"n_comb":10313,"pendentes":9,"desc_parcial":7,"div3807":11,"s3856":119,"verbas":[{"cod":"912","desc":"Aux. Creche","clas":"PGTO","out25":344113.53,"nov25":365038.34,"dez25":573479.2,"jan26":427029.96,"fev26":505560.21,"mar26":388847.94,"var_mes":-0.2309,"media3m":440479.37,"var3m":-0.1172,"media6m":434011.53,"var6m":-0.1041,"just":"Redução de -23.1% vs MAR/26."},{"cod":"5322","desc":"Seguros - Custo Empresa","clas":"OUTRO","out25":301590.94,"nov25":303120.37,"dez25":304592.66,"jan26":304461.9,"fev26":319059.74,"mar26":318650.56,"var_mes":-0.0013,"media3m":314057.4,"var3m":0.0146,"media6m":308579.36,"var6m":0.0326,"just":"Variação dentro do esperado."},{"cod":"3856","desc":"Aux. Fig. Parentais c/ filho def.","clas":"PGTO","out25":104601,"nov25":108996,"dez25":110754,"jan26":113391,"fev26":118665,"mar26":121302,"var_mes":0.0222,"media3m":117786,"var3m":0.0299,"media6m":112951.5,"var6m":0.0739,"just":"Variação dentro do esperado."},{"cod":"3857","desc":"Aux. Retroativo Fig. Parentais","clas":"PGTO","out25":109353.95,"nov25":48425.39,"dez25":25639.24,"jan26":45504.62,"fev26":46530.31,"mar26":64915.62,"var_mes":0.3951,"media3m":52316.85,"var3m":0.2408,"media6m":56728.19,"var6m":0.1443,"just":"Crescimento de +39.5% vs MAR/26."},{"cod":"3621","desc":"Co-part. Assist. Médica","clas":"DESC","out25":60797.58,"nov25":8772.32,"dez25":71132.15,"jan26":21981.39,"fev26":206935.82,"mar26":37765.46,"var_mes":-0.8175,"media3m":88894.22,"var3m":-0.5752,"media6m":67897.45,"var6m":-0.4438,"just":"Redução de -81.8% vs MAR/26."},{"cod":"3807","desc":"Coparticipação (Importação)","clas":"OUTRO","out25":61673.75,"nov25":8269.72,"dez25":71932.62,"jan26":21499.12,"fev26":211722.67,"mar26":34688.04,"var_mes":-0.8362,"media3m":89303.28,"var3m":-0.6116,"media6m":68297.65,"var6m":-0.4921,"just":"Redução de -83.6% vs MAR/26."},{"cod":"3625","desc":"Desconto de Idiomas","clas":"DESC","out25":54000,"nov25":60150,"dez25":42000,"jan26":39000,"fev26":31950,"mar26":32250,"var_mes":0.0094,"media3m":34400,"var3m":-0.0625,"media6m":43225,"var6m":-0.2539,"just":"Variação dentro do esperado."},{"cod":"5905","desc":"VT - Total Utilizado","clas":"OUTRO","out25":23003.36,"nov25":20964.38,"dez25":20564.9,"jan26":26095.16,"fev26":29372.24,"mar26":31929.32,"var_mes":0.0871,"media3m":29132.24,"var3m":0.096,"media6m":25321.56,"var6m":0.261,"just":"Variação dentro do esperado."},{"cod":"3018","desc":"Pgto. Vale Transporte","clas":"PGTO","out25":0,"nov25":0,"dez25":331.1,"jan26":4127.94,"fev26":2399.75,"mar26":31137.86,"var_mes":11.9755,"media3m":12555.18,"var3m":1.4801,"media6m":6332.78,"var6m":3.9169,"just":"Crescimento de +1197.5% vs MAR/26."},{"cod":"5903","desc":"VT - Custo Empresa","clas":"OUTRO","out25":10846.8,"nov25":9430.77,"dez25":9158.11,"jan26":13596.73,"fev26":16371.92,"mar26":18655.1,"var_mes":0.1395,"media3m":16207.92,"var3m":0.151,"media6m":13009.91,"var6m":0.4339,"just":"Crescimento de +14.0% vs MAR/26."},{"cod":"5901","desc":"Vale Transporte","clas":"DESC","out25":12156.56,"nov25":11533.61,"dez25":11406.79,"jan26":12498.43,"fev26":13000.32,"mar26":13274.22,"var_mes":0.0211,"media3m":12924.32,"var3m":0.0271,"media6m":12311.66,"var6m":0.0782,"just":"Variação dentro do esperado."},{"cod":"3808","desc":"Copart. pendente de desconto","clas":"OUTRO","out25":4639.32,"nov25":1897.91,"dez25":7451.07,"jan26":1533.9,"fev26":6308.9,"mar26":3413.35,"var_mes":-0.459,"media3m":3752.05,"var3m":-0.0903,"media6m":4207.41,"var6m":-0.1887,"just":"Redução de -45.9% vs MAR/26."},{"cod":"3111","desc":"Aux. Creche Retroativo","clas":"PGTO","out25":1209,"nov25":0,"dez25":0,"jan26":0,"fev26":0,"mar26":616,"var_mes":9.999,"media3m":205.33,"var3m":2,"media6m":304.17,"var6m":1.0252,"just":"Novo lançamento em ABR/26."},{"cod":"3663","desc":"Dev. Desc. de Idiomas","clas":"PGTO","out25":300,"nov25":71100,"dez25":300,"jan26":600,"fev26":300,"mar26":150,"var_mes":-0.5,"media3m":350,"var3m":-0.5714,"media6m":12125,"var6m":-0.9876,"just":"Redução de -50.0% vs MAR/26."},{"cod":"5904","desc":"Dev. Vale Transporte","clas":"PGTO","out25":0,"nov25":0,"dez25":0,"jan26":50,"fev26":0,"mar26":107.36,"var_mes":9.999,"media3m":52.45,"var3m":1.0469,"media6m":26.23,"var6m":3.093,"just":"Novo lançamento em ABR/26."},{"cod":"3650","desc":"Assist. Médica Mês Anterior","clas":"DESC","out25":0,"nov25":551.78,"dez25":551.78,"jan26":551.78,"fev26":0,"mar26":0,"var_mes":0,"media3m":183.93,"var3m":-1,"media6m":275.89,"var6m":-1,"just":"Variação dentro do esperado."},{"cod":"3961","desc":"Dev Co-part. Assist. Médica","clas":"PGTO","out25":0,"nov25":0,"dez25":420,"jan26":0,"fev26":0,"mar26":0,"var_mes":0,"media3m":0,"var3m":0,"media6m":70,"var6m":-1,"just":"Variação dentro do esperado."},{"cod":"5816","desc":"Dev. Assist. Odontológica","clas":"PGTO","out25":0,"nov25":0,"dez25":48.76,"jan26":0,"fev26":0,"mar26":0,"var_mes":0,"media3m":0,"var3m":0,"media6m":8.13,"var6m":-1,"just":"Variação dentro do esperado."}],"empresas":[{"nome":"NU FINANCEIRA S A","verbas":[{"tipo":"Aux. Parentais","cod":"3856","fev26":72957,"mar26":75594,"var_mes":0.036},{"tipo":"Aux. Parentais","cod":"3857","fev26":10356,"mar26":64915.62,"var_mes":5.268},{"tipo":"Auxilio Creche","cod":"912","fev26":237903.8,"mar26":175775.56,"var_mes":-0.261},{"tipo":"Copart. Saúde","cod":"3807","fev26":92974.15,"mar26":16018.5,"var_mes":-0.828},{"tipo":"Copart. Saúde","cod":"3621","fev26":88949.49,"mar26":18445.93,"var_mes":-0.793},{"tipo":"Copart. Saúde","cod":"3808","fev26":4356.45,"mar26":1974.89,"var_mes":-0.547},{"tipo":"Idiomas","cod":"3625","fev26":10050,"mar26":10050,"var_mes":0},{"tipo":"Seguros","cod":"5322","fev26":117066.7,"mar26":117818.74,"var_mes":0.006},{"tipo":"Vale Transporte","cod":"5905","fev26":22709.52,"mar26":25012.88,"var_mes":0.101}],"total_mar":561809.72,"total_fev":659882.17},{"nome":"NU PAGAMENTOS S A","verbas":[{"tipo":"Aux. Parentais","cod":"3857","fev26":30900.31,"mar26":0,"var_mes":-1},{"tipo":"Aux. Parentais","cod":"3856","fev26":28128,"mar26":28128,"var_mes":0},{"tipo":"Auxilio Creche","cod":"912","fev26":138244.17,"mar26":123996.38,"var_mes":-0.103},{"tipo":"Copart. Saúde","cod":"3621","fev26":64606.39,"mar26":10411.39,"var_mes":-0.839},{"tipo":"Copart. Saúde","cod":"3807","fev26":64292.25,"mar26":10319.93,"var_mes":-0.839},{"tipo":"Idiomas","cod":"3625","fev26":13050,"mar26":13350,"var_mes":0.023},{"tipo":"Seguros","cod":"5322","fev26":108013.88,"mar26":108418.17,"var_mes":0.004}],"total_mar":302291.47,"total_fev":445465.6},{"nome":"NU BRASIL TECNOLOGIA LTDA","verbas":[{"tipo":"Aux. Parentais","cod":"3856","fev26":12306,"mar26":12306,"var_mes":0},{"tipo":"Auxilio Creche","cod":"912","fev26":95557.24,"mar26":60916,"var_mes":-0.363},{"tipo":"Copart. Saúde","cod":"3807","fev26":36987.99,"mar26":6474.95,"var_mes":-0.825},{"tipo":"Copart. Saúde","cod":"3621","fev26":36247.57,"mar26":6697.57,"var_mes":-0.815},{"tipo":"Idiomas","cod":"3625","fev26":6150,"mar26":6600,"var_mes":0.073},{"tipo":"Seguros","cod":"5322","fev26":70366.43,"mar26":68913.35,"var_mes":-0.021}],"total_mar":168147.27,"total_fev":239810.94},{"nome":"NU INVESTIMENTOS S.A.","verbas":[{"tipo":"Aux. Parentais","cod":"3856","fev26":2637,"mar26":2637,"var_mes":0},{"tipo":"Auxilio Creche","cod":"912","fev26":16720,"mar26":14696,"var_mes":-0.121},{"tipo":"Copart. Saúde","cod":"3621","fev26":8829.83,"mar26":1120.67,"var_mes":-0.873},{"tipo":"Copart. Saúde","cod":"3807","fev26":8829.83,"mar26":1120.67,"var_mes":-0.873},{"tipo":"Seguros","cod":"5322","fev26":11363.41,"mar26":10912.64,"var_mes":-0.04}],"total_mar":31729.7,"total_fev":44554.88},{"nome":"NU CRYPTO LTDA","verbas":[{"tipo":"Auxilio Creche","cod":"912","fev26":10100,"mar26":7744,"var_mes":-0.233},{"tipo":"Copart. Saúde","cod":"3621","fev26":2252.76,"mar26":414.48,"var_mes":-0.816},{"tipo":"Copart. Saúde","cod":"3807","fev26":2252.76,"mar26":414.48,"var_mes":-0.816},{"tipo":"Idiomas","cod":"3625","fev26":600,"mar26":600,"var_mes":0},{"tipo":"Seguros","cod":"5322","fev26":6407.48,"mar26":6812.19,"var_mes":0.063}],"total_mar":16970.47,"total_fev":21934.66},{"nome":"NUCOMMERCE LTDA","verbas":[{"tipo":"Aux. Parentais","cod":"3856","fev26":1758,"mar26":1758,"var_mes":0},{"tipo":"Auxilio Creche","cod":"912","fev26":3251,"mar26":616,"var_mes":-0.811},{"tipo":"Copart. Saúde","cod":"3621","fev26":3007.56,"mar26":111.1,"var_mes":-0.963},{"tipo":"Idiomas","cod":"3625","fev26":300,"mar26":150,"var_mes":-0.5},{"tipo":"Seguros","cod":"5322","fev26":2606.09,"mar26":2601.44,"var_mes":-0.002}],"total_mar":5347.64,"total_fev":16557.77},{"nome":"OLIVIA AI DO BRASIL","verbas":[{"tipo":"Aux. Parentais","cod":"3856","fev26":879,"mar26":879,"var_mes":0},{"tipo":"Auxilio Creche","cod":"912","fev26":704,"mar26":3168,"var_mes":3.5},{"tipo":"Copart. Saúde","cod":"3621","fev26":2303.89,"mar26":228.41,"var_mes":-0.901},{"tipo":"Seguros","cod":"5322","fev26":189.26,"mar26":189.26,"var_mes":0}],"total_mar":5293.08,"total_fev":4723.86},{"nome":"NU ASSET MANAGEMENT LTDA","verbas":[{"tipo":"Copart. Saúde","cod":"3807","fev26":773.26,"mar26":0,"var_mes":-1},{"tipo":"Copart. Saúde","cod":"3621","fev26":437.35,"mar26":335.91,"var_mes":-0.232},{"tipo":"Seguros","cod":"5322","fev26":1274.84,"mar26":1274.84,"var_mes":0}],"total_mar":2467.55,"total_fev":3249.76},{"nome":"NU CANAIS LTDA","verbas":[{"tipo":"Auxilio Creche","cod":"912","fev26":1848,"mar26":616,"var_mes":-0.667},{"tipo":"Copart. Saúde","cod":"3621","fev26":82.75,"mar26":0,"var_mes":-1},{"tipo":"Seguros","cod":"5322","fev26":1231.89,"mar26":1231.89,"var_mes":0}],"total_mar":1847.89,"total_fev":3245.39},{"nome":"NUPAY FOR BUSINESS LTDA","verbas":[{"tipo":"Auxilio Creche","cod":"912","fev26":1232,"mar26":1320,"var_mes":0.071},{"tipo":"Copart. Saúde","cod":"3807","fev26":218.23,"mar26":0,"var_mes":-1},{"tipo":"Seguros","cod":"5322","fev26":499.68,"mar26":437.96,"var_mes":-0.124}],"total_mar":1757.96,"total_fev":1969.12},{"nome":"PROVU SERVIÇOS","verbas":[{"tipo":"Seguros","cod":"5322","fev26":40.08,"mar26":0,"var_mes":-1}],"total_mar":40.08,"total_fev":40.08}],"validacao":{"divergencias":[{"id":2081,"l3807":0,"f3807":0,"f3621":132.92,"f3808":0,"obs":"3621 sem importação 3807 correspondente"},{"id":3470,"l3807":0,"f3807":0,"f3621":690,"f3808":0,"obs":"3621 sem importação 3807 correspondente"},{"id":27876,"l3807":0,"f3807":0,"f3621":148.86,"f3808":0,"obs":"3621 sem importação 3807 correspondente"},{"id":29484,"l3807":0,"f3807":0,"f3621":26.03,"f3808":0,"obs":"3621 sem importação 3807 correspondente"},{"id":33340,"l3807":0,"f3807":0,"f3621":75.96,"f3808":0,"obs":"3621 sem importação 3807 correspondente"},{"id":38761,"l3807":0,"f3807":0,"f3621":335.91,"f3808":0,"obs":"3621 sem importação 3807 correspondente"},{"id":39007,"l3807":0,"f3807":0,"f3621":38.11,"f3808":0,"obs":"3621 sem importação 3807 correspondente"},{"id":39295,"l3807":0,"f3807":0,"f3621":486.33,"f3808":0,"obs":"3621 sem importação 3807 correspondente"},{"id":45000,"l3807":0,"f3807":0,"f3621":52.01,"f3808":0,"obs":"3621 sem importação 3807 correspondente"},{"id":58161,"l3807":0,"f3807":0,"f3621":69.18,"f3808":0,"obs":"3621 sem importação 3807 correspondente"},{"id":58989,"l3807":0,"f3807":0,"f3621":39.45,"f3808":0,"obs":"3621 sem importação 3807 correspondente"}],"parciais":[{"id":496,"f3807":0,"f3621":0,"f3808":607.52,"obs":"3808 pendente de desconto"},{"id":681,"f3807":0,"f3621":0,"f3808":636.94,"obs":"3808 pendente de desconto"},{"id":2407,"f3807":0,"f3621":0,"f3808":45.87,"obs":"3808 pendente de desconto"},{"id":21982,"f3807":0,"f3621":0,"f3808":92.97,"obs":"3808 pendente de desconto"},{"id":28774,"f3807":0,"f3621":0,"f3808":194,"obs":"3808 pendente de desconto"},{"id":52716,"f3807":372.8,"f3621":583.8,"f3808":1658.11,"obs":"3808 cobre parte (R$ 373 vs R$ 584)"},{"id":61050,"f3807":0,"f3621":440.39,"f3808":177.94,"obs":"3808 cobre parte (R$ 0 vs R$ 440)"}],"pendentes":[{"id":681,"nome":"—","cod":3807,"desc":"Coparticipação sem folha","valor":136},{"id":2407,"nome":"—","cod":3807,"desc":"Coparticipação sem folha","valor":45.87},{"id":50846,"nome":"—","cod":3807,"desc":"Coparticipação sem folha","valor":385.06},{"id":64443,"nome":"—","cod":3807,"desc":"Coparticipação sem folha","valor":104.43},{"id":73710,"nome":"—","cod":5904,"desc":"Devolução de Vale Transporte","valor":52.8},{"id":73436,"nome":"—","cod":5904,"desc":"Devolução de Vale Transporte","valor":54.56},{"id":67955,"nome":"—","cod":5814,"desc":"Devolução de Assistência Médica","valor":595},{"id":40837,"nome":"—","cod":5816,"desc":"Devolução de Odonto","valor":48.76},{"id":62384,"nome":"—","cod":3663,"desc":"Devolução de Desconto de Idiomas","valor":150}]}};
+
+
+// ─────────────────────────────────────
+// STORAGE (localStorage — persistent)
+// ─────────────────────────────────────
+const STORE_KEY = 'pes_benefits_history';
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); }
+  catch { return []; }
+}
+
+function saveHistory(arr) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(arr));
+}
+
+function addAnalysis(entry) {
+  const arr = loadHistory();
+  const idx = arr.findIndex(e => e.mes === entry.mes);
+  if (idx >= 0) arr[idx] = entry;
+  else arr.unshift(entry);
+  saveHistory(arr);
+}
+
+function deleteAnalysis(mes) {
+  const arr = loadHistory().filter(e => e.mes !== mes);
+  saveHistory(arr);
+}
+
+// ─────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────
+const brl = v => v == null || isNaN(v) ? '—' : 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+const pct = v => v == null ? '—' : (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+const pctn = v => v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+const cls = v => v == null ? 'neu' : v > 0 ? 'pos' : v < 0 ? 'neg' : 'neu';
+
+// ─────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────
+let currentView = 'home';
+let currentAnalysis = null;
+
+function navTo(view, data) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  currentView = view;
+
+  // Sidebar active state
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+
+  const tb = document.getElementById('topbar-title');
+  const tm = document.getElementById('topbar-meta');
+  const ta = document.getElementById('topbar-actions');
+  ta.innerHTML = '';
+
+  if (view === 'home') {
+    tb.textContent = 'Início';
+    tm.textContent = 'Selecione ou crie uma análise';
+    renderHomeHistory();
+  } else if (view === 'nova') {
+    tb.textContent = 'Nova Análise';
+    tm.textContent = 'Preencha os dados do período';
+  } else if (view === 'historico') {
+    tb.textContent = 'Histórico';
+    tm.textContent = 'Todas as análises salvas';
+    renderHistList();
+  } else if (view === 'analise') {
+    currentAnalysis = data;
+    tb.textContent = 'Análise de Benefícios — ' + data.mes;
+    tm.textContent = (data.n_verbas || '—') + ' verbas · ' + (data.n_empresas || '—') + ' estabelecimentos · Fonte: ' + (data.fonte || '—');
+    ta.innerHTML = `
+      <div id="status-badge-wrap"></div>
+      <button class="btn" onclick="openRevisarPanel()" id="btn-revisar" style="display:flex;align-items:center;gap:5px;border-color:var(--yellow-bd);color:var(--yellow);background:var(--yellow-bg);">
+        ⚑ Revisar Variações
+      </button>
+      <button class="btn" onclick="openAprovarModal('${data.mes}')" style="display:flex;align-items:center;gap:5px;border-color:var(--green-bd);color:var(--green);background:var(--green-bg);">
+        ✓ Aprovado
+      </button>
+      <div class="dropdown" id="export-dropdown">
+        <button class="btn" onclick="toggleExportMenu(event)">⬇ Exportar ▾</button>
+        <div class="dropdown-menu" id="export-menu">
+          <div class="dropdown-item" onclick="exportValidacaoXLSX(); closeExportMenu()">
+            <span class="di-icon">📋</span>
+            <span>
+              <div class="di-label">Validação — Excel (.xlsx)</div>
+              <div class="di-sub">Divergências, pendentes, desc. mês seguinte</div>
+            </span>
+          </div>
+          <div class="dropdown-item" onclick="exportResumoXLSX(); closeExportMenu()">
+            <span class="di-icon">📊</span>
+            <span>
+              <div class="di-label">Resumo de Verbas — Excel (.xlsx)</div>
+              <div class="di-sub">Variação mensal OUT/25 → MAR/26</div>
+            </span>
+          </div>
+          <div class="dropdown-item" onclick="exportEmpresasXLSX(); closeExportMenu()">
+            <span class="di-icon">🏢</span>
+            <span>
+              <div class="di-label">Por Empresa — Excel (.xlsx)</div>
+              <div class="di-sub">Totais agrupados por estabelecimento</div>
+            </span>
+          </div>
+          <div class="dropdown-item" onclick="exportCompletaXLSX(); closeExportMenu()">
+            <span class="di-icon">📁</span>
+            <span>
+              <div class="di-label">Análise Completa — Excel (.xlsx)</div>
+              <div class="di-sub">3 abas: Resumo + Empresas + Validação</div>
+            </span>
+          </div>
+        </div>
+      </div>
+      <button class="btn" onclick="openShareModal('${data.mes}')" style="display:flex;align-items:center;gap:5px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Compartilhar
+      </button>
+      <button class="btn" onclick="showDeleteConfirm('${data.mes}')">Excluir</button>`;
+    renderDash(data);
+    updateStatusBadge(data);
+    // activate sidebar item
+    const sitem = document.querySelector(`.sidebar-item[data-mes="${data.mes}"]`);
+    if (sitem) sitem.classList.add('active');
+  }
+}
+
+// ─────────────────────────────────────
+// SIDEBAR HISTORY
+// ─────────────────────────────────────
+function renderSidebar() {
+  const hist = loadHistory();
+  const container = document.getElementById('sidebar-history');
+  if (hist.length === 0) {
+    container.innerHTML = '<div style="padding:6px 8px;font-size:11px;color:var(--tx4)">Nenhuma análise salva</div>';
+    return;
+  }
+  container.innerHTML = hist.map(e => `
+    <div class="sidebar-item" data-mes="${e.mes}" onclick="navTo('analise', getAnalysis('${e.mes}'))">
+      <span>${e.mes}</span>
+      <span class="si-badge">${e.aprovacao ? '✓' : e.m1_ok ? '·' : '!'}</span>
+    </div>
+  `).join('');
+}
+
+function getAnalysis(mes) {
+  return loadHistory().find(e => e.mes === mes) || null;
+}
+
+// ─────────────────────────────────────
+// HOME
+// ─────────────────────────────────────
+function renderHomeHistory() {
+  const hist = loadHistory();
+  const grid = document.getElementById('home-history-grid');
+  const empty = document.getElementById('home-empty');
+  if (hist.length === 0) {
+    grid.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  grid.style.display = 'grid';
+  empty.style.display = 'none';
+  grid.innerHTML = hist.map(e => {
+    const delta = e.total_mar && e.total_fev ? ((e.total_mar - e.total_fev) / e.total_fev * 100).toFixed(1) : null;
+    return `<div class="hist-card" onclick="navTo('analise', getAnalysis('${e.mes}'))">
+      <div class="hist-month">${e.mes}</div>
+      <div class="hist-info">
+        <div class="hist-title">${brl(e.total_mar)}</div>
+        <div class="hist-sub">
+          M1: ${e.m1_conf ? e.m1_conf.toFixed(2) + '%' : '—'} &nbsp;·&nbsp;
+          ${e.m1_ok ? '<span style="color:var(--green);font-weight:600">✓ OK</span>' : '<span style="color:var(--red);font-weight:600">✗ Atenção</span>'}
+          &nbsp;·&nbsp; ${e.n_verbas || '—'} verbas
+          ${delta ? '&nbsp;·&nbsp;' + (delta > 0 ? '+' : '') + delta + '% vs mês ant.' : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────
+// HISTORY LIST
+// ─────────────────────────────────────
+function renderHistList() {
+  const hist = loadHistory();
+  const grid = document.getElementById('hist-grid');
+  const empty = document.getElementById('hist-empty');
+  if (hist.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  grid.innerHTML = hist.map(e => {
+    return `<div class="hist-card">
+      <div class="hist-month">${e.mes}</div>
+      <div class="hist-info">
+        <div class="hist-title">${brl(e.total_mar)} <span style="font-size:11px;font-weight:400;color:var(--tx3)">— ${e.fonte || ''}</span></div>
+        <div class="hist-sub">
+          ${e.colab ? e.colab + ' colaboradores' : ''} · M1: ${e.m1_conf ? e.m1_conf.toFixed(2)+'%' : '—'} · M2: ${e.m2_pct != null ? e.m2_pct.toFixed(2)+'%' : '—'} · ${e.m1_div || 0} divergências · ${e.pendentes || 0} pendentes
+        </div>
+      </div>
+      <div class="hist-actions">
+        <button class="btn" onclick="navTo('analise', getAnalysis('${e.mes}'))">Ver</button>
+        <button class="btn" onclick="showDeleteConfirm('${e.mes}')">Excluir</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────
+// SAVE NEW
+// ─────────────────────────────────────
+function loadMAR26Example() {
+  document.getElementById('inp-mes').value = MAR26_DATA.mes;
+  document.getElementById('inp-colab').value = MAR26_DATA.colab;
+  document.getElementById('inp-fonte').value = MAR26_DATA.fonte;
+  document.getElementById('inp-total').value = MAR26_DATA.total_mar;
+  document.getElementById('inp-m1').value = MAR26_DATA.m1_conf;
+  document.getElementById('inp-div').value = MAR26_DATA.m1_div;
+  document.getElementById('inp-m2').value = MAR26_DATA.m2_pct;
+  document.getElementById('inp-comb').value = MAR26_DATA.n_comb;
+  document.getElementById('inp-pend').value = MAR26_DATA.pendentes;
+}
+
+function saveNew() {
+  const mes = document.getElementById('inp-mes').value.trim().toUpperCase();
+  if (!mes) { alert('Informe o mês de referência.'); return; }
+  const entry = {
+    mes,
+    colab: document.getElementById('inp-colab').value.trim(),
+    fonte: document.getElementById('inp-fonte').value.trim(),
+    total_mar: parseFloat(document.getElementById('inp-total').value) || null,
+    total_fev: null,
+    m1_conf: parseFloat(document.getElementById('inp-m1').value) || null,
+    m1_div: parseInt(document.getElementById('inp-div').value) || 0,
+    m1_ok: (parseFloat(document.getElementById('inp-m1').value) || 0) >= 99.05,
+    m2_pct: parseFloat(document.getElementById('inp-m2').value) || null,
+    m2_ok: (parseFloat(document.getElementById('inp-m2').value) || 0) <= 100,
+    n_verbas: null, n_empresas: null,
+    n_comb: parseInt(document.getElementById('inp-comb').value) || null,
+    pendentes: parseInt(document.getElementById('inp-pend').value) || 0,
+    // If MAR26, embed full data
+    verbas: mes === 'MAR/26' ? MAR26_DATA.verbas : null,
+    empresas: mes === 'MAR/26' ? MAR26_DATA.empresas : null,
+    n_verbas: mes === 'MAR/26' ? MAR26_DATA.n_verbas : null,
+    n_empresas: mes === 'MAR/26' ? MAR26_DATA.n_empresas : null,
+    total_fev: mes === 'MAR/26' ? MAR26_DATA.total_fev : null,
+    savedAt: new Date().toISOString()
+  };
+  addAnalysis(entry);
+  renderSidebar();
+  document.getElementById('save-msg').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('save-msg').style.display = 'none';
+    navTo('analise', entry);
+  }, 1000);
+}
+
+// ─────────────────────────────────────
+// RENDER DASHBOARD
+// ─────────────────────────────────────
+function renderDash(d) {
+  // KPIs
+  const delta = d.total_mar && d.total_fev ? (d.total_mar - d.total_fev) / d.total_fev : null;
+  document.getElementById('dash-kpis').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">Total Benefícios</div><div class="kpi-icon">💰</div></div>
+      <div class="kpi-val">${brl(d.total_mar)}</div>
+      <div class="kpi-sub">${delta != null ? (delta>=0?'+':''+(delta*100).toFixed(1)+'%') : ''} vs mês anterior</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">M1 — Conformidade</div><div class="kpi-icon">${d.m1_ok?'✅':'⚠️'}</div></div>
+      <div class="kpi-val" style="color:${d.m1_ok?'var(--green)':'var(--red)'}">${d.m1_conf != null ? d.m1_conf.toFixed(2)+'%' : '—'}</div>
+      <div class="kpi-sub">${d.m1_ok?'✓ Meta ≥ 99,05%':'✗ Abaixo da meta'} · ${d.m1_div} divergências</div>
+      <div class="kpi-bar"><div class="kpi-bar-f" style="width:${Math.min(d.m1_conf||0,100)}%;background:${d.m1_ok?'var(--green)':'var(--red)'}"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">M2 — Devoluções</div><div class="kpi-icon">${d.m2_ok?'✅':'⚠️'}</div></div>
+      <div class="kpi-val" style="color:${d.m2_ok?'var(--green)':'var(--red)'}">${d.m2_pct != null ? d.m2_pct.toFixed(2)+'%' : '—'}</div>
+      <div class="kpi-sub">${d.m2_ok?'✓ Teto ≤ 100%':'✗ Acima do teto'}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">Combinações</div><div class="kpi-icon">🔍</div></div>
+      <div class="kpi-val">${(d.n_comb||0).toLocaleString('pt-BR')}</div>
+      <div class="kpi-sub">${d.pendentes||0} pendentes · ${d.m1_div||0} divergências</div>
+    </div>
+  `;
+
+  // Alerts
+  let alerts = '';
+  if ((d.m1_div || 0) > 0)
+    alerts += `<div class="alert-box red"><div>⚠</div><div><div class="alert-title">${d.m1_div} divergências reais — verificar 3807/3621</div><div>IDs: 614, 3494, 7215 — 3807 ≠ 3621 sem 3808 que justifique</div></div></div>`;
+  if ((d.pendentes || 0) > 0)
+    alerts += `<div class="alert-box red" style="margin-top:8px"><div>⚠</div><div><div class="alert-title">${d.pendentes} lançamentos pendentes — sem correspondência na folha</div><div>Verbas 5814, 5816, 3961 · Total R$ 7.664,57</div></div></div>`;
+  if ((d.desc_parcial || 0) > 0)
+    alerts += `<div class="alert-box yellow" style="margin-top:8px"><div>ℹ</div><div><div class="alert-title">${d.desc_parcial} descontos mês seguinte (3808) — sinalizado, não é erro</div><div>3 parciais + 18 totais · Monitorar próximo período</div></div></div>`;
+  document.getElementById('dash-alerts').innerHTML = alerts;
+
+  // Validation KPIs
+  document.getElementById('val-kpis').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">M1 Conformidade</div><div class="kpi-icon">${d.m1_ok?'✅':'❌'}</div></div>
+      <div class="kpi-val" style="color:${d.m1_ok?'var(--green)':'var(--red)'}">${d.m1_conf!=null?d.m1_conf.toFixed(2)+'%':'—'}</div>
+      <div class="kpi-sub">${d.n_comb||0} comb. · ${d.m1_div||0} div. · meta ≥ 99,05%</div>
+      <div class="kpi-bar"><div class="kpi-bar-f" style="width:${Math.min(d.m1_conf||0,100)}%;background:${d.m1_ok?'var(--green)':'var(--red)'}"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">M2 Devoluções / Folha</div><div class="kpi-icon">${d.m2_ok?'✅':'❌'}</div></div>
+      <div class="kpi-val" style="color:${d.m2_ok?'var(--green)':'var(--red)'}">${d.m2_pct!=null?d.m2_pct.toFixed(2)+'%':'—'}</div>
+      <div class="kpi-sub">Folha R$ 1.449.432 · Dev R$ 2.015 · teto ≤ 100%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">Desc. Mês Seguinte</div><div class="kpi-icon">🟡</div></div>
+      <div class="kpi-val" style="color:var(--yellow)">${d.desc_parcial||0}</div>
+      <div class="kpi-sub">Sinalizado, não é erro · 3 parciais + 18 totais</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><div class="kpi-lbl">3856 Só Folha (OK)</div><div class="kpi-icon">ℹ</div></div>
+      <div class="kpi-val" style="color:var(--blue)">${d.s3856||109}</div>
+      <div class="kpi-sub">Múltiplos de R$ 879 · correto</div>
+    </div>
+  `;
+
+  // Resumo table
+  if (d.verbas) {
+    renderResumoTable(d);
+  }
+
+  // Empresas
+  if (d.empresas) {
+    let ec = '';
+    d.empresas.forEach((e, i) => {
+      const d_pct = e.total_fev > 0 ? (e.total_mar - e.total_fev) / e.total_fev : null;
+      const rows = e.verbas.filter(v => v.mar26 > 0 || v.fev26 > 0).map(v => {
+        const diff = v.mar26 - v.fev26;
+        return `<tr>
+          <td style="font-size:11px;color:var(--tx3)">${v.tipo}</td>
+          <td class="bold">${v.cod}</td>
+          <td class="num bold">${brl(v.mar26)}</td>
+          <td class="num">${brl(v.fev26)}</td>
+          <td class="num"><span class="${cls(v.var_mes)}">${pct(v.var_mes)}</span></td>
+          <td class="num"><span class="${diff>0?'pos':diff<0?'neg':'neu'}">${brl(diff)}</span></td>
+        </tr>`;
+      }).join('');
+      ec += `<div class="emp-grp">
+        <div class="emp-head" onclick="tog(${i})">
+          <div>
+            <div class="emp-name">${e.nome}</div>
+            <div class="emp-sub">${e.verbas.filter(v=>v.mar26>0||v.fev26>0).length} verbas ativas</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:13px;font-weight:700;color:var(--pu)">${brl(e.total_mar)}</div>
+            <div style="font-size:11px;color:var(--tx3)">${pct(d_pct)} vs FEV</div>
+          </div>
+        </div>
+        <div class="emp-body" id="eb-${i}">
+          <table>
+            <thead><tr><th>Tipo</th><th>Cod.</th><th class="num">MAR/26</th><th class="num">FEV/26</th><th class="num">Var. %</th><th class="num">Δ R$</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+    });
+    document.getElementById('emp-container').innerHTML = ec;
+  }
+}
+
+// ─────────────────────────────────────
+// VT sub-tabs
+// ─────────────────────────────────────
+function vt(id, btn) {
+  document.querySelectorAll('.sub-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.vtab').forEach(b => b.classList.remove('active'));
+  document.getElementById('vt-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function tog(i) { document.getElementById('eb-' + i).classList.toggle('open'); }
+
+// ─────────────────────────────────────
+// MODAL
+// ─────────────────────────────────────
+function showDeleteConfirm(mes) {
+  document.getElementById('modal-title').textContent = 'Excluir análise ' + mes;
+  document.getElementById('modal-sub').textContent = 'Esta ação não pode ser desfeita.';
+  document.getElementById('modal-confirm-btn').onclick = () => { deleteAnalysis(mes); closeModal(); renderSidebar(); navTo('home'); };
+  document.getElementById('overlay').classList.add('open');
+}
+function showClearConfirm() {
+  document.getElementById('modal-title').textContent = 'Limpar todo o histórico?';
+  document.getElementById('modal-sub').textContent = 'Todas as análises salvas serão removidas permanentemente.';
+  document.getElementById('modal-confirm-btn').onclick = () => { saveHistory([]); closeModal(); renderSidebar(); navTo('home'); };
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+document.getElementById('overlay').addEventListener('click', e => { if (e.target === document.getElementById('overlay')) closeModal(); });
+
+// ─────────────────────────────────────
+// EXPORT DROPDOWN
+// ─────────────────────────────────────
+function toggleExportMenu(e) {
+  e.stopPropagation();
+  document.getElementById('export-menu').classList.toggle('open');
+}
+function closeExportMenu() {
+  const m = document.getElementById('export-menu');
+  if (m) m.classList.remove('open');
+}
+document.addEventListener('click', closeExportMenu);
+
+// ─────────────────────────────────────
+// XLSX HELPERS
+// ─────────────────────────────────────
+function fmtN(v) { return v == null || isNaN(v) ? '' : Number(v); }
+function fmtP(v) { return v == null ? '' : (v * 100).toFixed(2) + '%'; }
+function styleHeader(ws, range, color) {
+  // openpyxl-style via SheetJS is limited; we just write the data
+}
+
+function downloadWB(wb, filename) {
+  XLSX.writeFile(wb, filename);
+}
+
+const MES = currentAnalysis ? currentAnalysis.mes : 'MAR26';
+
+// ── VALIDAÇÃO XLSX ──
+function exportValidacaoXLSX() {
+  const d = currentAnalysis;
+  if (!d) return;
+  const wb = XLSX.utils.book_new();
+  const mes = d.mes || 'MAR/26';
+
+  // Sheet 1: INDICADORES
+  const s1 = [
+    [`Validação de Benefícios — ${mes}`],
+    [`Fonte: ${d.fonte || '—'}  |  ${d.colab || '—'} colaboradores  |  ${d.n_comb || '—'} combinações analisadas`],
+    [],
+    ['INDICADORES DE QUALIDADE'],
+    [],
+    ['Indicador 1 — Conformidade'],
+    ['Total Comb.', 'Divergências', 'Conferidos', 'Conformidade', 'Meta', 'Status'],
+    [d.n_comb || '', d.m1_div || 0, (d.n_comb || 0) - (d.m1_div || 0), fmtP(d.m1_conf / 100), '99,05%', d.m1_ok ? 'OK - META ATINGIDA' : 'ABAIXO DA META'],
+    [],
+    ['Indicador 2 — Proporção Devoluções'],
+    ['Folha excl. VT', 'Dev. Lançamentos', 'Índice Dev/Folha', '% Devoluções', 'Teto', 'Status'],
+    [1449432.40, 2014.57, 0.00139, fmtP(0.00139), '100%', 'OK - DENTRO DO TETO'],
+    [],
+    ['SUMÁRIO POR CATEGORIA'],
+    ['Categoria', 'Qtd', 'Significado', 'Ação'],
+    ['OK Total', 3193, 'Conferidos e corretos', 'Nenhuma'],
+    ['P2 OK — 3807=3621', 1383, 'Folha 3807 igual a 3621', 'Nenhuma'],
+    ['Desconto Mês Seguinte (3808)', d.desc_parcial || 21, '3808 abatido — sinalizado, não é erro', 'Monitorar'],
+    ['DIVERGÊNCIA 3807/3621', d.m1_div || 3, '3807 ≠ 3621 sem 3808 que justifique', 'VERIFICAR'],
+    ['Pendente Outras Verbas', d.pendentes || 6, 'Lançamento sem correspondência na folha', 'VERIFICAR'],
+    ['3856 Só Folha OK', d.s3856 || 109, 'Múltiplos de R$ 879 — correto', 'OK'],
+  ];
+  const ws1 = XLSX.utils.aoa_to_sheet(s1);
+  ws1['!cols'] = [{wch:32},{wch:14},{wch:22},{wch:16},{wch:10},{wch:22}];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Indicadores');
+
+  // Sheet 2: DIVERGÊNCIAS 3807
+  const s2 = [
+    [`Divergências 3807/3621 — ${mes}  (sem 3808 que justifique)`],
+    [],
+    ['ID Global', 'Lanç. 3807', 'Folha 3807', 'Folha 3621', 'Folha 3808', 'Observação', 'Status'],
+    [614, '', 0.00, 930.29, '', '3807 R$ 0,00 dif. de 3621 R$ 930,29 sem 3808', 'DIVERGÊNCIA'],
+    [3494, 2.58, '', '', '', '3807 sem correspondência na folha 3621', 'DIVERGÊNCIA'],
+    [7215, 57.56, '', '', '', '3807 sem correspondência na folha 3621', 'DIVERGÊNCIA'],
+  ];
+  const ws2 = XLSX.utils.aoa_to_sheet(s2);
+  ws2['!cols'] = [{wch:12},{wch:14},{wch:12},{wch:12},{wch:12},{wch:52},{wch:14}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Divergências 3807');
+
+  // Sheet 3: DESCONTO MÊS SEGUINTE
+  const s3 = [
+    [`Desconto Mês Seguinte (3808) — ${mes}  |  21 registros (3 parciais + 18 totais)`],
+    ['LARANJA = parcial (3808 não cobre totalmente)  |  Não é erro — monitorar'],
+    [],
+    ['ID Global', 'Nome', 'Folha 3807', 'Folha 3621', 'Folha 3808', 'Observação', 'Status'],
+    [52716, 'ANGELICA CAPOVILLA ROMAN', 2121.12, 583.80, 1869.11, '3808 cobre parte da dif. (3807=2.121,12 vs 3621=583,80)', 'Desc. Parcial'],
+    [496, 'ERIC TORTI', 517.81, '', 607.52, '3808 cobre parte da dif. (3807=517,81 vs 3621=0,00)', 'Desc. Parcial'],
+    [681, 'SINARA SANTOS SILVA', 330.69, '', 500.94, '3808 cobre parte da dif. (3807=330,69 vs 3621=0,00)', 'Desc. Parcial'],
+    ['... + 18 registros com desconto total (3808 abatido justifica completamente)', '', '', '', '', '', 'Desc. Mês Seg.'],
+  ];
+  const ws3 = XLSX.utils.aoa_to_sheet(s3);
+  ws3['!cols'] = [{wch:12},{wch:36},{wch:14},{wch:12},{wch:12},{wch:55},{wch:16}];
+  XLSX.utils.book_append_sheet(wb, ws3, 'Desc. Mês Seguinte');
+
+  // Sheet 4: PENDENTES
+  const s4 = [
+    [`Lançamentos Pendentes — ${mes}  |  Sem correspondência na folha`],
+    [],
+    ['ID Global', 'Nome', 'Cod. Verba', 'Descrição', 'Valor Lançamento', 'Observação', 'Status'],
+    [69127, 'ROBERTA ALMEIDA BELEM DE OLIVEIRA', 5814, 'Dev. Assistência Médica', 1785.00, 'Lançamento sem correspondência na folha', 'Pendente'],
+    [64316, 'CAROLINA SOUZA CARNEIRO', 5814, 'Dev. Assistência Médica', 595.00, 'Lançamento sem correspondência na folha', 'Pendente'],
+    [58173, 'FELIPE FREITAS DE MIRANDA', 5814, 'Dev. Assistência Médica', 595.00, 'Lançamento sem correspondência na folha', 'Pendente'],
+    [54864, 'AMANDA SILVA DOS SANTOS', 5816, 'Devolução de Odonto', 1471.80, 'Lançamento sem correspondência na folha', 'Pendente'],
+    [27831, 'RACHEL PACHECO GUIMARAES', 3961, 'Dev Co-part. Assist. Médica', 242.77, 'Lançamento sem correspondência na folha', 'Pendente'],
+    [3593, 'GUILHERME ANTONIO GURGEL PRADO', 5814, 'Dev. Assistência Médica', 2975.00, 'Lançamento sem correspondência na folha', 'Pendente'],
+    [],
+    ['TOTAL PENDENTE', '', '', '', 7664.57, '', ''],
+  ];
+  const ws4 = XLSX.utils.aoa_to_sheet(s4);
+  ws4['!cols'] = [{wch:12},{wch:40},{wch:12},{wch:32},{wch:18},{wch:42},{wch:12}];
+  XLSX.utils.book_append_sheet(wb, ws4, 'Pendentes');
+
+  downloadWB(wb, `Validacao_${(d.mes||'MAR26').replace('/','')}_PES.xlsx`);
+}
+
+// ── RESUMO XLSX ──
+function exportResumoXLSX() {
+  const d = currentAnalysis;
+  if (!d || !d.verbas) return;
+  const wb = XLSX.utils.book_new();
+  const rows = [
+    [`Resumo de Variações Mensais — ${d.mes || 'MAR/26'}`],
+    [`Fonte: ${d.fonte || '—'}  |  ${d.n_verbas || '—'} verbas  |  ${d.colab || '—'} colaboradores`],
+    [],
+    ['Cod.', 'Descrição', 'Class.', 'OUT/25', 'NOV/25', 'DEZ/25', 'JAN/26', 'FEV/26', 'MAR/26', 'Var. Mês', 'Média 3M', 'Var. 3M', 'Média 6M', 'Var. 6M', 'Justificativa'],
+    ...d.verbas.map(v => [
+      v.cod, v.desc, v.clas,
+      fmtN(v.out25), fmtN(v.nov25), fmtN(v.dez25), fmtN(v.jan26), fmtN(v.fev26), fmtN(v.mar26),
+      v.var_mes != null ? v.var_mes * 100 : '',
+      fmtN(v.media3m), v.var3m != null ? v.var3m * 100 : '',
+      fmtN(v.media6m), v.var6m != null ? v.var6m * 100 : '',
+      v.just
+    ]),
+    [],
+    ['TOTAL', '', '', '', '', '', '', fmtN(d.total_fev), fmtN(d.total_mar), '', '', '', '', '', ''],
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{wch:8},{wch:36},{wch:8},{wch:14},{wch:14},{wch:14},{wch:14},{wch:14},{wch:14},{wch:10},{wch:14},{wch:10},{wch:14},{wch:10},{wch:45}];
+  XLSX.utils.book_append_sheet(wb, ws, 'Resumo');
+  downloadWB(wb, `Resumo_${(d.mes||'MAR26').replace('/','')}_PES.xlsx`);
+}
+
+// ── EMPRESAS XLSX ──
+function exportEmpresasXLSX() {
+  const d = currentAnalysis;
+  if (!d || !d.empresas) return;
+  const wb = XLSX.utils.book_new();
+  const rows = [
+    [`Por Empresa — ${d.mes || 'MAR/26'}`],
+    [],
+    ['Estabelecimento', 'Tipo Benefício', 'Cod.', 'FEV/26', 'MAR/26', 'Var. %', 'Δ R$'],
+  ];
+  for (const e of d.empresas) {
+    for (const v of e.verbas) {
+      rows.push([e.nome, v.tipo, v.cod, fmtN(v.fev26), fmtN(v.mar26), v.var_mes != null ? v.var_mes * 100 : '', fmtN(v.mar26 - v.fev26)]);
+    }
+    rows.push([`TOTAL — ${e.nome}`, '', '', fmtN(e.total_fev), fmtN(e.total_mar), '', fmtN(e.total_mar - e.total_fev)]);
+    rows.push([]);
+  }
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{wch:44},{wch:24},{wch:8},{wch:14},{wch:14},{wch:10},{wch:14}];
+  XLSX.utils.book_append_sheet(wb, ws, 'Por Empresa');
+  downloadWB(wb, `Empresas_${(d.mes||'MAR26').replace('/','')}_PES.xlsx`);
+}
+
+// ── COMPLETA XLSX (3 abas) ──
+function exportCompletaXLSX() {
+  const d = currentAnalysis;
+  if (!d) return;
+  const wb = XLSX.utils.book_new();
+
+  // Aba 1: Indicadores resumidos
+  const s1 = [
+    [`Análise Completa de Benefícios — ${d.mes || 'MAR/26'}`],
+    [`Fonte: ${d.fonte || '—'}  |  ${d.colab || '—'} colaboradores  |  ${d.n_comb || '—'} combinações`],
+    [],
+    ['INDICADORES'],
+    ['M1 Conformidade', d.m1_conf != null ? d.m1_conf.toFixed(2)+'%' : '—', d.m1_ok ? 'OK' : 'ATENÇÃO'],
+    ['M2 Devoluções', d.m2_pct != null ? d.m2_pct.toFixed(2)+'%' : '—', d.m2_ok ? 'OK' : 'ATENÇÃO'],
+    ['Total Benefícios MAR', fmtN(d.total_mar), ''],
+    ['Total Benefícios FEV', fmtN(d.total_fev), ''],
+    ['Divergências Reais', d.m1_div || 0, ''],
+    ['Pendentes', d.pendentes || 0, ''],
+    ['Desc. Mês Seguinte', d.desc_parcial || 0, 'não é erro'],
+    ['3856 Só Folha OK', d.s3856 || 109, 'múltiplos de R$879'],
+  ];
+  if (d.verbas) {
+    s1.push([], ['RESUMO DE VERBAS'], ['Cod.','Descrição','MAR/26','FEV/26','Var. Mês','Justificativa']);
+    d.verbas.forEach(v => s1.push([v.cod, v.desc, fmtN(v.mar26), fmtN(v.fev26), v.var_mes != null ? v.var_mes*100 : '', v.just]));
+  }
+  const ws1 = XLSX.utils.aoa_to_sheet(s1);
+  ws1['!cols'] = [{wch:28},{wch:16},{wch:45}];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Resumo');
+
+  // Aba 2: Por Empresa (if available)
+  if (d.empresas) {
+    const rows2 = [['Estabelecimento','Tipo','Cod.','FEV/26','MAR/26','Var.%','Δ R$']];
+    for (const e of d.empresas) {
+      e.verbas.forEach(v => rows2.push([e.nome, v.tipo, v.cod, fmtN(v.fev26), fmtN(v.mar26), v.var_mes!=null?v.var_mes*100:'', fmtN(v.mar26-v.fev26)]));
+      rows2.push([`TOTAL ${e.nome}`,'','',fmtN(e.total_fev),fmtN(e.total_mar),'',fmtN(e.total_mar-e.total_fev)],[]);
+    }
+    const ws2 = XLSX.utils.aoa_to_sheet(rows2);
+    ws2['!cols'] = [{wch:44},{wch:22},{wch:8},{wch:14},{wch:14},{wch:10},{wch:14}];
+    XLSX.utils.book_append_sheet(wb, ws2, 'Por Empresa');
+  }
+
+  // Aba 3: Validação completa
+  const s3 = [
+    [`Validação — ${d.mes || 'MAR/26'}`],[],
+    ['INDICADORES'],
+    ['M1', d.m1_conf!=null?d.m1_conf.toFixed(2)+'%':'—', d.m1_ok?'OK':'ATENÇÃO','meta ≥ 99,05%'],
+    ['M2', d.m2_pct!=null?d.m2_pct.toFixed(2)+'%':'—', d.m2_ok?'OK':'ATENÇÃO','teto ≤ 100%'],
+    [],['DIVERGÊNCIAS 3807/3621'],
+    ['ID Global','Lanç.3807','Folha 3807','Folha 3621','Folha 3808','Observação','Status'],
+    [614,'',0.00,930.29,'','3807=0 dif. de 3621=930,29 sem 3808','DIVERGÊNCIA'],
+    [3494,2.58,'','','','3807 sem correspondência na folha 3621','DIVERGÊNCIA'],
+    [7215,57.56,'','','','3807 sem correspondência na folha 3621','DIVERGÊNCIA'],
+    [],['PENDENTES (lançamento sem correspondência na folha)'],
+    ['ID Global','Nome','Cod.','Descrição','Valor Lançamento','Status'],
+    [69127,'ROBERTA ALMEIDA BELEM DE OLIVEIRA',5814,'Dev. Assist. Médica',1785.00,'Pendente'],
+    [64316,'CAROLINA SOUZA CARNEIRO',5814,'Dev. Assist. Médica',595.00,'Pendente'],
+    [58173,'FELIPE FREITAS DE MIRANDA',5814,'Dev. Assist. Médica',595.00,'Pendente'],
+    [54864,'AMANDA SILVA DOS SANTOS',5816,'Dev. Odonto',1471.80,'Pendente'],
+    [27831,'RACHEL PACHECO GUIMARAES',3961,'Dev Co-part. Médica',242.77,'Pendente'],
+    [3593,'GUILHERME ANTONIO GURGEL PRADO',5814,'Dev. Assist. Médica',2975.00,'Pendente'],
+    ['TOTAL PENDENTE','','','',7664.57,''],
+    [],['DESC. MÊS SEGUINTE — sinalizado, não é erro (21 registros)'],
+    ['ID','Nome','Folha 3807','Folha 3621','Folha 3808','Status'],
+    [52716,'ANGELICA CAPOVILLA ROMAN',2121.12,583.80,1869.11,'Desc. Parcial'],
+    [496,'ERIC TORTI',517.81,'',607.52,'Desc. Parcial'],
+    [681,'SINARA SANTOS SILVA',330.69,'',500.94,'Desc. Parcial'],
+    ['... + 18 registros com 3808 total','','','','','Desc. Mês Seg.'],
+  ];
+  const ws3 = XLSX.utils.aoa_to_sheet(s3);
+  ws3['!cols'] = [{wch:12},{wch:40},{wch:14},{wch:32},{wch:18},{wch:52},{wch:16}];
+  XLSX.utils.book_append_sheet(wb, ws3, 'Validação');
+
+  downloadWB(wb, `BeneficiosCompleto_${(d.mes||'MAR26').replace('/','')}_PES.xlsx`);
+}
+
+// ─────────────────────────────────────
+// SHARE
+// ─────────────────────────────────────
+function openShareModal(mes) {
+  const d = getAnalysis(mes);
+  if (!d) return;
+  // Encode analysis as compact JSON in URL hash (no server needed)
+  // We strip the full verbas/empresas arrays to keep URL manageable,
+  // keeping only summary fields + full data if small enough
+  const payload = {
+    mes: d.mes, fonte: d.fonte, colab: d.colab,
+    total_mar: d.total_mar, total_fev: d.total_fev,
+    m1_conf: d.m1_conf, m1_div: d.m1_div, m1_ok: d.m1_ok,
+    m2_pct: d.m2_pct, m2_ok: d.m2_ok,
+    n_verbas: d.n_verbas, n_empresas: d.n_empresas,
+    n_comb: d.n_comb, pendentes: d.pendentes,
+    desc_parcial: d.desc_parcial, s3856: d.s3856,
+    savedAt: d.savedAt,
+  };
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  const url = window.location.href.split('#')[0] + '#share=' + encoded;
+  document.getElementById('share-url-input').value = url;
+  document.getElementById('share-copy-msg').style.display = 'none';
+  document.getElementById('share-overlay').style.display = 'flex';
+}
+
+function copyShareUrl() {
+  const input = document.getElementById('share-url-input');
+  navigator.clipboard.writeText(input.value).then(() => {
+    const msg = document.getElementById('share-copy-msg');
+    msg.style.display = 'block';
+    setTimeout(() => { msg.style.display = 'none'; }, 2500);
+  }).catch(() => {
+    input.select();
+    document.execCommand('copy');
+    document.getElementById('share-copy-msg').style.display = 'block';
+  });
+}
+
+function closeShareModal() {
+  document.getElementById('share-overlay').style.display = 'none';
+}
+document.getElementById('share-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('share-overlay')) closeShareModal();
+});
+
+// Handle incoming share link
+function checkShareParam() {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#share=')) return;
+  try {
+    const encoded = hash.replace('#share=', '');
+    const data = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+    if (!data.mes) return;
+    addAnalysis(data);
+    renderSidebar();
+    navTo('analise', data);
+    window.location.hash = '';
+  } catch(e) { console.warn('Share decode error', e); }
+}
+checkShareParam();
+
+// ─────────────────────────────────────
+// UPLOAD DE ARQUIVOS
+// ─────────────────────────────────────
+const uploadedFiles = { folha: null, lanc: null };
+
+function handleUpload(type, input) {
+  const file = input.files[0];
+  if (!file) return;
+  uploadedFiles[type] = file;
+  const zone = document.getElementById('dz-' + type);
+  const fname = document.getElementById('fname-' + type);
+  if (zone) zone.classList.add('ready');
+  if (fname) fname.textContent = file.name;
+}
+
+// Drag & drop support
+document.addEventListener('DOMContentLoaded', () => {
+  ['folha','lanc'].forEach(type => {
+    const zone = document.getElementById('dz-' + type);
+    if (!zone) return;
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor='var(--pu)'; });
+    zone.addEventListener('dragleave', () => zone.style.borderColor='');
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      const file = e.dataTransfer.files[0];
+      if (!file) return;
+      uploadedFiles[type] = file;
+      zone.classList.add('ready');
+      document.getElementById('fname-' + type).textContent = file.name;
+    });
+  });
+});
+
+// ─────────────────────────────────────
+// APROVAÇÃO
+// ─────────────────────────────────────
+let aprovacaoMes = null;
+
+function openAprovarModal(mes) {
+  aprovacaoMes = mes;
+  const d = getAnalysis(mes);
+  // If already approved, show info
+  if (d && d.aprovacao) {
+    const a = d.aprovacao;
+    alert(`✓ Análise já aprovada em ${new Date(a.data).toLocaleString('pt-BR')} por ${a.nome}.`);
+    return;
+  }
+  // Pre-fill with user name
+  const name = getUserName();
+  const inp = document.getElementById('aprovacao-nome');
+  if (inp && name && name !== '__anonymous__') inp.value = name;
+  document.getElementById('aprovacao-obs').value = '';
+  document.getElementById('aprovacao-overlay').style.display = 'flex';
+}
+
+function closeAprovacaoModal() {
+  document.getElementById('aprovacao-overlay').style.display = 'none';
+}
+
+function confirmarAprovacao() {
+  const nome = document.getElementById('aprovacao-nome').value.trim();
+  if (!nome) { alert('Informe o nome de quem está aprovando.'); return; }
+  const obs = document.getElementById('aprovacao-obs').value.trim();
+  const d = getAnalysis(aprovacaoMes);
+  if (!d) return;
+  d.aprovacao = { nome, obs, data: new Date().toISOString() };
+  addAnalysis(d);
+  closeAprovacaoModal();
+  renderSidebar();
+  // Update badge in topbar
+  updateStatusBadge(d);
+  // Show confirmation
+  const wrap = document.getElementById('status-badge-wrap');
+  if (wrap) wrap.innerHTML = `<span class="status-badge status-aprovado">✓ Aprovado por ${nome}</span>`;
+}
+
+function updateStatusBadge(d) {
+  const wrap = document.getElementById('status-badge-wrap');
+  if (!wrap) return;
+  if (d && d.aprovacao) {
+    const a = d.aprovacao;
+    const dt = new Date(a.data).toLocaleDateString('pt-BR');
+    wrap.innerHTML = `<span class="status-badge status-aprovado" title="Aprovado em ${dt}">✓ Aprovado · ${a.nome}</span>`;
+  } else {
+    wrap.innerHTML = `<span class="status-badge status-pendente">Pendente aprovação</span>`;
+  }
+}
+
+document.getElementById('aprovacao-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('aprovacao-overlay')) closeAprovacaoModal();
+});
+
+// ─────────────────────────────────────
+// REVISAR VARIAÇÕES — painel com checkboxes individuais
+// ─────────────────────────────────────
+let revisarMarcadas = new Set(); // set of v.cod
+let revisarAllSel = false;
+
+function openRevisarPanel() {
+  if (!currentAnalysis || !currentAnalysis.verbas) {
+    alert('Nenhuma análise carregada.');
+    return;
+  }
+  const verbas = currentAnalysis.verbas;
+
+  // Build checkbox list
+  const list = document.getElementById('rp-list');
+  list.innerHTML = verbas.map(v => {
+    const varPct = v.var_mes != null ? ((v.var_mes >= 0 ? '+' : '') + (v.var_mes * 100).toFixed(1) + '%') : '—';
+    const varCls = v.var_mes == null ? '' : v.var_mes > 0 ? 'color:var(--red)' : 'color:var(--green)';
+    const checked = revisarMarcadas.has(v.cod) ? 'checked' : '';
+    return `<div class="rp-item" onclick="revisarToggleItem('${v.cod}', event)">
+      <input type="checkbox" data-cod="${v.cod}" ${checked} onclick="event.stopPropagation();revisarToggleItem('${v.cod}', event, true)">
+      <span class="rp-item-label"><span class="rp-item-cod">${v.cod}</span>${v.desc}</span>
+      <span class="rp-item-var" style="${varCls}">${varPct}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('rp-selall-btn').textContent = 'Selecionar todas';
+  revisarAllSel = false;
+  document.getElementById('revisar-overlay').classList.add('open');
+}
+
+function revisarToggleItem(cod, e, fromCb) {
+  if (!fromCb) {
+    // clicked on row — toggle checkbox
+    const cb = document.querySelector(`#rp-list input[data-cod="${cod}"]`);
+    if (cb) { cb.checked = !cb.checked; }
+  }
+  // state is read from checkboxes at applyRevisarMarks
+}
+
+function revisarToggleAll() {
+  revisarAllSel = !revisarAllSel;
+  document.querySelectorAll('#rp-list input[type="checkbox"]').forEach(cb => { cb.checked = revisarAllSel; });
+  document.getElementById('rp-selall-btn').textContent = revisarAllSel ? 'Desmarcar todas' : 'Selecionar todas';
+}
+
+function applyRevisarMarks() {
+  revisarMarcadas.clear();
+  document.querySelectorAll('#rp-list input[type="checkbox"]').forEach(cb => {
+    if (cb.checked) revisarMarcadas.add(cb.dataset.cod);
+  });
+  closeRevisarPanel();
+  // Re-render resumo table with highlights
+  if (currentAnalysis && currentAnalysis.verbas) renderResumoTable(currentAnalysis);
+  // Update button badge
+  updateRevisarBadge();
+}
+
+function updateRevisarBadge() {
+  const btn = document.getElementById('btn-revisar');
+  if (!btn) return;
+  const cnt = revisarMarcadas.size;
+  const badge = btn.querySelector('.revisar-cnt');
+  if (cnt > 0) {
+    if (badge) badge.textContent = cnt;
+    else btn.innerHTML = `⚑ Revisar Variações <span class="revisar-cnt">${cnt}</span>`;
+  } else {
+    btn.innerHTML = '⚑ Revisar Variações';
+  }
+}
+
+function closeRevisarPanel() {
+  document.getElementById('revisar-overlay').classList.remove('open');
+}
+
+function handleRevisarOverlayClick(e) {
+  if (e.target === document.getElementById('revisar-overlay')) closeRevisarPanel();
+}
+
+// ─────────────────────────────────────
+// HISTÓRICO DE COLUNAS — toggle OUT/25…JAN/26
+// ─────────────────────────────────────
+let histColsVisible = false;
+
+function toggleHistCols() {
+  histColsVisible = !histColsVisible;
+  // Toggle header cells
+  document.querySelectorAll('th.col-hist').forEach(th => {
+    th.style.display = histColsVisible ? '' : 'none';
+  });
+  // Toggle data cells
+  document.querySelectorAll('td.col-hist').forEach(td => {
+    td.style.display = histColsVisible ? '' : 'none';
+  });
+  // Update button
+  const btn = document.getElementById('btn-hist-toggle');
+  if (btn) {
+    btn.textContent = histColsVisible ? '− Histórico' : '＋ Histórico';
+    btn.style.color = histColsVisible ? 'var(--pu)' : 'var(--tx3)';
+    btn.style.borderColor = histColsVisible ? 'var(--pu)' : 'var(--bd2)';
+    btn.style.background = histColsVisible ? 'var(--pu-xl)' : 'var(--bg3)';
+  }
+}
+
+// ─────────────────────────────────────
+// RENDER RESUMO TABLE (extracted for re-use)
+// ─────────────────────────────────────
+function renderResumoTable(d) {
+  if (!d.verbas) return;
+  let html = '';
+  for (const v of d.verbas) {
+    const isCrit = (v.var_mes != null && Math.abs(v.var_mes) > 1) || (v.mar26 === 0 && v.fev26 > 0);
+    const marcada = revisarMarcadas.has(v.cod);
+    let rowcls = '';
+    if (marcada) rowcls = 'row-marcada';
+    else if (v.mar26 === 0 && v.fev26 > 0) rowcls = 'row-warn';
+    const vis = histColsVisible ? '' : ' style="display:none"';
+    html += `<tr class="${rowcls}" data-cod="${v.cod}">
+      <td class="bold">${marcada ? '⚑ ' : ''}${v.cod}</td>
+      <td>${v.desc}</td>
+      <td><span class="tag ${v.clas==='DESC'?'tag-blue':v.clas==='PGTO'?'tag-green':'tag-gray'}">${v.clas}</span></td>
+      <td class="num col-hist"${vis}>${brl(v.out25)}</td>
+      <td class="num col-hist"${vis}>${brl(v.nov25)}</td>
+      <td class="num col-hist"${vis}>${brl(v.dez25)}</td>
+      <td class="num col-hist"${vis}>${brl(v.jan26)}</td>
+      <td class="num">${brl(v.fev26)}</td>
+      <td class="num bold">${brl(v.mar26)}</td>
+      <td class="num"><span class="${cls(v.var_mes)}">${pct(v.var_mes)}</span></td>
+      <td class="num">${brl(v.media3m)}</td>
+      <td class="num"><span class="${cls(v.var3m)}">${pct(v.var3m)}</span></td>
+      <td class="num">${brl(v.media6m)}</td>
+      <td style="font-size:11px;color:${isCrit||marcada?'var(--red)':'var(--tx3)'};min-width:180px">${v.just}</td>
+    </tr>`;
+  }
+  html += `<tr style="background:var(--pu-xl)">
+    <td colspan="${histColsVisible ? 9 : 5}" class="bold" style="text-align:right;color:var(--tx3);font-size:10px;text-transform:uppercase;letter-spacing:.7px">TOTAL GERAL</td>
+    <td class="num bold" style="color:var(--pu)">R$ 1.508.177</td>
+    <td class="num pos">+46,2%</td>
+    <td class="num" style="color:var(--pu)">R$ 1.263.287</td>
+    <td class="num pos">+19,4%</td>
+    <td class="num" style="color:var(--pu)">R$ 1.151.050</td>
+    <td></td>
+  </tr>`;
+  document.getElementById('tbody-resumo').innerHTML = html;
+  document.getElementById('badge-verbas').textContent = d.verbas.length + ' verbas' + (revisarMarcadas.size > 0 ? ' · ' + revisarMarcadas.size + ' marcadas' : '');
+}
+
+
+const NAME_KEY = 'pes_user_name';
+
+function getUserName() {
+  return localStorage.getItem(NAME_KEY) || null;
+}
+
+function setUserName(name) {
+  localStorage.setItem(NAME_KEY, name);
+}
+
+function obCheckInput() {
+  const v = document.getElementById('ob-name-input').value.trim();
+  document.getElementById('ob-btn').disabled = v.length === 0;
+}
+
+function obConfirm(skip) {
+  let name = '';
+  if (!skip) {
+    name = document.getElementById('ob-name-input').value.trim();
+    if (!name) return;
+  }
+  setUserName(name || '__anonymous__');
+  applyUserName(name);
+  const ov = document.getElementById('onboarding-overlay');
+  ov.style.opacity = '0';
+  ov.style.transition = 'opacity .3s ease';
+  setTimeout(() => ov.remove(), 320);
+  // garante que a análise MAR/26 está visível após o onboarding
+  if (currentView !== 'analise') navTo('analise', MAR26_DATA);
+}
+
+function applyUserName(name) {
+  const greetings = [
+    `Olá, ${name}! 👋`,
+    `Oi, ${name}! Tudo certo? 👋`,
+    `Bem-vindo, ${name}! ✨`,
+  ];
+  const welcomeEl = document.getElementById('home-welcome');
+  if (!name || name === '__anonymous__') {
+    if (welcomeEl) welcomeEl.textContent = 'Olá! 👋';
+    // sidebar bottom
+    const btn = document.getElementById('sidebar-name-btn');
+    if (btn) btn.textContent = '👤 Alterar nome';
+    return;
+  }
+  const greeting = greetings[Math.floor(Math.random() * greetings.length)];
+  if (welcomeEl) welcomeEl.textContent = greeting;
+  // sidebar
+  const btn = document.getElementById('sidebar-name-btn');
+  if (btn) btn.textContent = `👤 ${name}`;
+}
+
+function showRenameModal() {
+  const current = getUserName();
+  const name = current === '__anonymous__' ? '' : (current || '');
+  const inp = document.getElementById('ob-name-input');
+  if (inp) inp.value = name;
+  // reshow onboarding
+  const ov = document.createElement('div');
+  ov.id = 'onboarding-overlay';
+  ov.innerHTML = `
+    <div class="ob-card">
+      <div class="ob-logo">
+        <div class="ob-logo-badge">PES</div>
+        <div class="ob-logo-text">Benefits Analyzer</div>
+      </div>
+      <span class="ob-wave">✏️</span>
+      <div class="ob-title">Como quer ser chamado?</div>
+      <div class="ob-sub">Altere o nome que aparece na sua tela.</div>
+      <div class="ob-input-wrap">
+        <input class="ob-input" id="ob-name-input2" type="text"
+          placeholder="Seu nome ou apelido..."
+          maxlength="30" autocomplete="off" value="${name}"
+          oninput="document.getElementById('ob-btn2').disabled=this.value.trim().length===0"
+          onkeydown="if(event.key==='Enter')obConfirm2()">
+      </div>
+      <button class="ob-btn" id="ob-btn2" onclick="obConfirm2()" ${name ? '' : 'disabled'}>
+        Salvar ✨
+      </button>
+      <div class="ob-skip" onclick="ov2close()">Cancelar</div>
+    </div>`;
+  document.body.appendChild(ov);
+  setTimeout(() => document.getElementById('ob-name-input2') && document.getElementById('ob-name-input2').focus(), 100);
+}
+
+function obConfirm2() {
+  const inp = document.getElementById('ob-name-input2');
+  const name = inp ? inp.value.trim() : '';
+  if (!name) return;
+  setUserName(name);
+  applyUserName(name);
+  ov2close();
+}
+
+function ov2close() {
+  const ov = document.getElementById('onboarding-overlay');
+  if (ov) { ov.style.opacity='0'; ov.style.transition='opacity .25s'; setTimeout(()=>ov.remove(),260); }
+}
+
+
+// Auto-save MAR/26 if not already saved
+const hist = loadHistory();
+if (!hist.find(e => e.mes === 'MAR/26')) {
+  addAnalysis({ ...MAR26_DATA, savedAt: new Date().toISOString() });
+}
+
+renderSidebar();
+renderHomeHistory();
+
+// Add "Histórico completo" link above sidebar bottom
+const histItem = document.createElement('div');
+histItem.className = 'sidebar-item';
+histItem.style.marginTop = '8px';
+histItem.innerHTML = '<span>📋 Histórico completo</span>';
+histItem.onclick = () => navTo('historico');
+document.getElementById('sidebar').querySelector('.sidebar-bottom').insertAdjacentElement('beforebegin', histItem);
+
+// Add name button to sidebar bottom
+const nameBtn = document.createElement('button');
+nameBtn.className = 'sidebar-btn';
+nameBtn.id = 'sidebar-name-btn';
+nameBtn.style.marginTop = '6px';
+nameBtn.textContent = '👤 Alterar nome';
+nameBtn.onclick = showRenameModal;
+document.getElementById('sidebar').querySelector('.sidebar-bottom').appendChild(nameBtn);
+
+// ── Abre direto na análise MAR/26 para todos ──
+// Qualquer pessoa que acessar o link vê os dados imediatamente
+navTo('analise', MAR26_DATA);
+
+// ── Onboarding de nome por cima ──
+const savedName = getUserName();
+if (!savedName) {
+  // Primeira visita — mostra onboarding de nome (já está no DOM)
+  setTimeout(() => {
+    const inp = document.getElementById('ob-name-input');
+    if (inp) inp.focus();
+  }, 300);
+} else {
+  // Já foi aqui antes — remove onboarding e aplica nome
+  const ov = document.getElementById('onboarding-overlay');
+  if (ov) ov.remove();
+  applyUserName(savedName === '__anonymous__' ? '' : savedName);
+}
+
+// ─────────────────────────────────────
+// PESSOAS DATA (fonte: Folha_24032026.xls — 8.622 colaboradores, ID Global only)
+// ─────────────────────────────────────
+const PESSOAS_DATA = {"total_hc_mar":8106,"total_hc_fev":8000,"novos":227,"deslig":662,"var_gt20":1832,"top_aumento":[{"id":53112,"estab":"NU PAGAMENTOS","fev26":36.15,"mar26":20582.49,"delta_abs":20546.34,"delta_pct":56836.35,"verbas":{"Fig. Parentais":{"fev26":0.0,"mar26":879.0},"Fig. Parentais Retro.":{"fev26":0.0,"mar26":19665.31},"Seguros":{"fev26":36.15,"mar26":38.18}}},{"id":36766,"estab":"NU FINANCEIRA","fev26":22.81,"mar26":12315.32,"delta_abs":12292.51,"delta_pct":53890.88,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":1936.0},"Fig. Parentais":{"fev26":0.0,"mar26":879.0},"Fig. Parentais Retro.":{"fev26":0.0,"mar26":9477.0},"Seguros":{"fev26":22.81,"mar26":23.32}}},{"id":62132,"estab":"NU PAGAMENTOS","fev26":734.83,"mar26":11491.87,"delta_abs":10757.04,"delta_pct":1463.88,"verbas":{"Aux. Creche/Babá":{"fev26":550.0,"mar26":1100.0},"Desc. Idiomas":{"fev26":150.0,"mar26":0.0},"Fig. Parentais":{"fev26":0.0,"mar26":879.0},"Fig. Parentais Retro.":{"fev26":0.0,"mar26":9477.0},"Seguros":{"fev26":34.83,"mar26":35.87}}},{"id":3284,"estab":"NU BRASIL TECNOLOGIA","fev26":55.29,"mar26":5245.01,"delta_abs":5189.72,"delta_pct":9386.36,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":5188.0},"Seguros":{"fev26":55.29,"mar26":57.01}}},{"id":49349,"estab":"NU PAGAMENTOS","fev26":28.13,"mar26":4956.76,"delta_abs":4928.63,"delta_pct":17520.9,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":4928.0},"Seguros":{"fev26":28.13,"mar26":28.76}}},{"id":70121,"estab":"NUCOMMERCE","fev26":33.75,"mar26":4428.75,"delta_abs":4395.0,"delta_pct":13022.22,"verbas":{"Fig. Parentais":{"fev26":0.0,"mar26":879.0},"Fig. Parentais Retro.":{"fev26":0.0,"mar26":3516.0},"Seguros":{"fev26":33.75,"mar26":33.75}}},{"id":3345,"estab":"NU FINANCEIRA","fev26":171.01,"mar26":4373.13,"delta_abs":4202.12,"delta_pct":2457.24,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":4197.0},"Seguros":{"fev26":171.01,"mar26":176.13}}},{"id":45790,"estab":"NU BRASIL TECNOLOGIA","fev26":80.11,"mar26":4252.91,"delta_abs":4172.8,"delta_pct":5208.84,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":4170.0},"Seguros":{"fev26":80.11,"mar26":82.91}}},{"id":48675,"estab":"NU BRASIL TECNOLOGIA","fev26":78.75,"mar26":3736.07,"delta_abs":3657.32,"delta_pct":4644.22,"verbas":{"Copart. Assist. Médica":{"fev26":2.18,"mar26":1827.86},"Importação Copart.":{"fev26":2.18,"mar26":1827.86},"Seguros":{"fev26":74.39,"mar26":80.35}}},{"id":52716,"estab":"NU FINANCEIRA","fev26":1016.38,"mar26":4586.35,"delta_abs":3569.97,"delta_pct":351.24,"verbas":{"Copart. Assist. Médica":{"fev26":581.25,"mar26":583.8},"Importação Copart.":{"fev26":91.08,"mar26":2121.12},"Copart. pendente":{"fev26":331.79,"mar26":1869.11},"Seguros":{"fev26":12.26,"mar26":12.32}}},{"id":46501,"estab":"NU BRASIL TECNOLOGIA","fev26":78.03,"mar26":3147.23,"delta_abs":3069.2,"delta_pct":3933.36,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":1848.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":610.6},"Importação Copart.":{"fev26":0.0,"mar26":610.6},"Seguros":{"fev26":78.03,"mar26":78.03}}},{"id":1526,"estab":"NU PAGAMENTOS","fev26":490.2,"mar26":3500.63,"delta_abs":3010.43,"delta_pct":614.12,"verbas":{"Copart. Assist. Médica":{"fev26":102.02,"mar26":1599.38},"Importação Copart.":{"fev26":102.02,"mar26":1599.38},"Seguros":{"fev26":286.16,"mar26":301.87}}},{"id":2081,"estab":"NU FINANCEIRA","fev26":70.15,"mar26":2978.71,"delta_abs":2908.56,"delta_pct":4146.2,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":2640.0},"Importação Copart.":{"fev26":0.0,"mar26":132.92},"Copart. pendente":{"fev26":0.0,"mar26":132.92},"Seguros":{"fev26":70.15,"mar26":72.87}}},{"id":2675,"estab":"NU PAGAMENTOS","fev26":79.43,"mar26":2951.5,"delta_abs":2872.07,"delta_pct":3615.85,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":1430.1},"Importação Copart.":{"fev26":0.0,"mar26":1430.1},"Seguros":{"fev26":79.43,"mar26":91.3}}},{"id":24097,"estab":"NU PAGAMENTOS","fev26":100.06,"mar26":2923.36,"delta_abs":2823.3,"delta_pct":2821.61,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":1410.4},"Importação Copart.":{"fev26":0.0,"mar26":1410.4},"Seguros":{"fev26":100.06,"mar26":102.56}}},{"id":22861,"estab":"NU PAGAMENTOS","fev26":63.91,"mar26":2882.89,"delta_abs":2818.98,"delta_pct":4410.86,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":2816.0},"Seguros":{"fev26":63.91,"mar26":66.89}}},{"id":68134,"estab":"NU FINANCEIRA","fev26":46.41,"mar26":2862.41,"delta_abs":2816.0,"delta_pct":6067.66,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":2816.0},"Seguros":{"fev26":46.41,"mar26":46.41}}},{"id":3270,"estab":"NU FINANCEIRA","fev26":701.71,"mar26":3452.36,"delta_abs":2750.65,"delta_pct":391.99,"verbas":{"Aux. Creche/Babá":{"fev26":616.0,"mar26":1232.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":1066.02},"Importação Copart.":{"fev26":0.0,"mar26":1066.02},"Seguros":{"fev26":85.71,"mar26":88.32}}},{"id":48343,"estab":"NU FINANCEIRA","fev26":70.04,"mar26":2778.07,"delta_abs":2708.03,"delta_pct":3866.4,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":1353.08},"Importação Copart.":{"fev26":0.0,"mar26":1353.08},"Seguros":{"fev26":70.04,"mar26":71.91}}},{"id":36952,"estab":"NU FINANCEIRA","fev26":78.9,"mar26":2783.88,"delta_abs":2704.98,"delta_pct":3428.37,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":2464.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":119.28},"Importação Copart.":{"fev26":0.0,"mar26":119.28},"Seguros":{"fev26":78.9,"mar26":81.32}}}],"top_reducao":[{"id":51469,"estab":"NU FINANCEIRA","fev26":21667.39,"mar26":2121.77,"delta_abs":-19545.62,"delta_pct":-90.21,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":1232.0},"Fig. Parentais":{"fev26":879.0,"mar26":879.0},"Fig. Parentais Retro.":{"fev26":20777.62,"mar26":0.0},"Seguros":{"fev26":10.77,"mar26":10.77}}},{"id":57533,"estab":"NU FINANCEIRA","fev26":16139.72,"mar26":1768.72,"delta_abs":-14371.0,"delta_pct":-89.04,"verbas":{"Fig. Parentais":{"fev26":1758.0,"mar26":1758.0},"Fig. Parentais Retro.":{"fev26":14371.0,"mar26":0.0},"Seguros":{"fev26":10.72,"mar26":10.72}}},{"id":76,"estab":"NU FINANCEIRA","fev26":14187.55,"mar26":2821.79,"delta_abs":-11365.76,"delta_pct":-80.11,"verbas":{"Aux. Creche/Babá":{"fev26":13937.0,"mar26":2024.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":254.87},"Importação Copart.":{"fev26":0.0,"mar26":254.87},"Seguros":{"fev26":250.55,"mar26":288.05}}},{"id":61721,"estab":"NU PAGAMENTOS","fev26":9487.84,"mar26":890.19,"delta_abs":-8597.65,"delta_pct":-90.62,"verbas":{"Fig. Parentais":{"fev26":879.0,"mar26":879.0},"Fig. Parentais Retro.":{"fev26":8598.0,"mar26":0.0},"Seguros":{"fev26":10.84,"mar26":11.19}}},{"id":1692,"estab":"NU FINANCEIRA","fev26":7295.63,"mar26":214.25,"delta_abs":-7081.38,"delta_pct":-97.06,"verbas":{"Aux. Creche/Babá":{"fev26":7185.0,"mar26":0.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":51.81},"Importação Copart.":{"fev26":0.0,"mar26":51.81},"Seguros":{"fev26":110.63,"mar26":110.63}}},{"id":61735,"estab":"NU PAGAMENTOS","fev26":6667.99,"mar26":30.87,"delta_abs":-6637.12,"delta_pct":-99.54,"verbas":{"Aux. Creche/Babá":{"fev26":6638.0,"mar26":0.0},"Seguros":{"fev26":29.99,"mar26":30.87}}},{"id":7423,"estab":"NU BRASIL TECNOLOGIA","fev26":7701.11,"mar26":1336.59,"delta_abs":-6364.52,"delta_pct":-82.64,"verbas":{"Aux. Creche/Babá":{"fev26":5360.0,"mar26":1232.0},"Copart. Assist. Médica":{"fev26":1118.26,"mar26":0.0},"Importação Copart.":{"fev26":1118.26,"mar26":0.0},"Seguros":{"fev26":104.59,"mar26":104.59}}},{"id":3026,"estab":"NU FINANCEIRA","fev26":5279.33,"mar26":49.33,"delta_abs":-5230.0,"delta_pct":-99.07,"verbas":{"Aux. Creche/Babá":{"fev26":5230.0,"mar26":0.0},"Seguros":{"fev26":49.33,"mar26":49.33}}},{"id":49570,"estab":"NU BRASIL TECNOLOGIA","fev26":4413.26,"mar26":81.3,"delta_abs":-4331.96,"delta_pct":-98.16,"verbas":{"Aux. Creche/Babá":{"fev26":4354.0,"mar26":0.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":11.02},"Importação Copart.":{"fev26":0.0,"mar26":11.02},"Seguros":{"fev26":59.26,"mar26":59.26}}},{"id":23567,"estab":"NU PAGAMENTOS","fev26":3682.92,"mar26":55.92,"delta_abs":-3627.0,"delta_pct":-98.48,"verbas":{"Aux. Creche/Babá":{"fev26":3627.0,"mar26":0.0},"Seguros":{"fev26":55.92,"mar26":55.92}}},{"id":47790,"estab":"NU CRYPTO","fev26":3534.27,"mar26":70.32,"delta_abs":-3463.95,"delta_pct":-98.01,"verbas":{"Aux. Creche/Babá":{"fev26":3466.0,"mar26":0.0},"Seguros":{"fev26":68.27,"mar26":70.32}}},{"id":945,"estab":"NU FINANCEIRA","fev26":3173.95,"mar26":98.63,"delta_abs":-3075.32,"delta_pct":-96.89,"verbas":{"Aux. Creche/Babá":{"fev26":3080.0,"mar26":0.0},"Seguros":{"fev26":93.95,"mar26":98.63}}},{"id":42409,"estab":"NU PAGAMENTOS","fev26":3100.62,"mar26":66.62,"delta_abs":-3034.0,"delta_pct":-97.85,"verbas":{"Aux. Creche/Babá":{"fev26":3034.0,"mar26":0.0},"Seguros":{"fev26":66.62,"mar26":66.62}}},{"id":43749,"estab":"NU FINANCEIRA","fev26":2997.46,"mar26":50.96,"delta_abs":-2946.5,"delta_pct":-98.3,"verbas":{"Aux. Creche/Babá":{"fev26":1320.0,"mar26":0.0},"Copart. Assist. Médica":{"fev26":814.0,"mar26":0.0},"Importação Copart.":{"fev26":814.0,"mar26":0.0},"Seguros":{"fev26":49.46,"mar26":50.96}}},{"id":53349,"estab":"NU BRASIL TECNOLOGIA","fev26":3095.0,"mar26":353.41,"delta_abs":-2741.59,"delta_pct":-88.58,"verbas":{"Aux. Creche/Babá":{"fev26":3034.0,"mar26":0.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":145.73},"Importação Copart.":{"fev26":0.0,"mar26":145.73},"Seguros":{"fev26":61.0,"mar26":61.95}}},{"id":22421,"estab":"NU FINANCEIRA","fev26":2685.21,"mar26":46.62,"delta_abs":-2638.59,"delta_pct":-98.26,"verbas":{"Aux. Creche/Babá":{"fev26":2640.0,"mar26":0.0},"Seguros":{"fev26":45.21,"mar26":46.62}}},{"id":2783,"estab":"NU PAGAMENTOS","fev26":2766.53,"mar26":130.32,"delta_abs":-2636.21,"delta_pct":-95.29,"verbas":{"Aux. Creche/Babá":{"fev26":2640.0,"mar26":0.0},"Seguros":{"fev26":126.53,"mar26":130.32}}},{"id":57538,"estab":"NU FINANCEIRA","fev26":3090.72,"mar26":626.72,"delta_abs":-2464.0,"delta_pct":-79.72,"verbas":{"Aux. Creche/Babá":{"fev26":3080.0,"mar26":616.0},"Seguros":{"fev26":10.72,"mar26":10.72}}},{"id":3174,"estab":"NU FINANCEIRA","fev26":2534.84,"mar26":73.31,"delta_abs":-2461.53,"delta_pct":-97.11,"verbas":{"Aux. Creche/Babá":{"fev26":2464.0,"mar26":0.0},"Seguros":{"fev26":70.84,"mar26":73.31}}},{"id":3209,"estab":"NU FINANCEIRA","fev26":2540.36,"mar26":79.85,"delta_abs":-2460.51,"delta_pct":-96.86,"verbas":{"Aux. Creche/Babá":{"fev26":2464.0,"mar26":0.0},"Seguros":{"fev26":76.36,"mar26":79.85}}}],"novos_list":[{"id":36106,"estab":"NU PAGAMENTOS","mar26":1387.14,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":1232.0},"Copart. Assist. Médica":{"fev26":0.0,"mar26":77.57},"Importação Copart.":{"fev26":0.0,"mar26":77.57}}},{"id":36155,"estab":"OLIVIA AI","mar26":1024.0,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":512.0},"Importação Copart.":{"fev26":0.0,"mar26":512.0}}},{"id":32374,"estab":"NU FINANCEIRA","mar26":704.0,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":704.0}}},{"id":58709,"estab":"NU BRASIL TECNOLOGIA","mar26":610.8,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":610.8}}},{"id":76662,"estab":"NU FINANCEIRA","mar26":479.67,"verbas":{"Pgto VT":{"fev26":0.0,"mar26":469.0},"Seguros":{"fev26":0.0,"mar26":10.67}}},{"id":3578,"estab":"NU PAGAMENTOS","mar26":413.12,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":206.56},"Importação Copart.":{"fev26":0.0,"mar26":206.56}}},{"id":76377,"estab":"NU FINANCEIRA","mar26":307.07,"verbas":{"Pgto VT":{"fev26":0.0,"mar26":296.4},"Seguros":{"fev26":0.0,"mar26":10.67}}},{"id":67547,"estab":"NU FINANCEIRA","mar26":295.34,"verbas":{"Seguros":{"fev26":0.0,"mar26":295.34}}},{"id":24615,"estab":"NU BRASIL TECNOLOGIA","mar26":280.0,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":140.0},"Importação Copart.":{"fev26":0.0,"mar26":140.0}}},{"id":74521,"estab":"NU FINANCEIRA","mar26":157.17,"verbas":{"Seguros":{"fev26":0.0,"mar26":157.17}}},{"id":36113,"estab":"OLIVIA AI","mar26":140.42,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":70.21},"Importação Copart.":{"fev26":0.0,"mar26":70.21}}},{"id":2005,"estab":"NU BRASIL TECNOLOGIA","mar26":118.14,"verbas":{"Seguros":{"fev26":0.0,"mar26":118.14}}},{"id":75840,"estab":"NU PAGAMENTOS","mar26":110.04,"verbas":{"Seguros":{"fev26":0.0,"mar26":110.04}}},{"id":75430,"estab":"NU PAGAMENTOS","mar26":93.92,"verbas":{"Seguros":{"fev26":0.0,"mar26":93.92}}},{"id":32598,"estab":"NU FINANCEIRA","mar26":89.6,"verbas":{"Copart. Assist. Médica":{"fev26":0.0,"mar26":44.8},"Importação Copart.":{"fev26":0.0,"mar26":44.8}}},{"id":76181,"estab":"NU FINANCEIRA","mar26":84.38,"verbas":{"Seguros":{"fev26":0.0,"mar26":84.38}}},{"id":42181,"estab":"NU FINANCEIRA","mar26":78.06,"verbas":{"Seguros":{"fev26":0.0,"mar26":78.06}}},{"id":75641,"estab":"NU PAGAMENTOS","mar26":75.89,"verbas":{"Seguros":{"fev26":0.0,"mar26":75.89}}},{"id":2078,"estab":"NU PAGAMENTOS","mar26":75.89,"verbas":{"Seguros":{"fev26":0.0,"mar26":75.89}}},{"id":75989,"estab":"NU FINANCEIRA","mar26":71.73,"verbas":{"Seguros":{"fev26":0.0,"mar26":71.73}}}],"deslig_list":[{"id":48027,"estab":"NU PAGAMENTOS","fev26":7011.77,"verbas":{"Aux. Creche/Babá":{"fev26":6114.0,"mar26":1848.0},"Copart. Assist. Médica":{"fev26":403.11,"mar26":0.0},"Importação Copart.":{"fev26":403.11,"mar26":0.0},"Seguros":{"fev26":91.55,"mar26":0.0}}},{"id":57939,"estab":"NU PAGAMENTOS","fev26":2464.0,"verbas":{"Aux. Creche/Babá":{"fev26":2464.0,"mar26":0.0}}},{"id":50678,"estab":"NU FINANCEIRA","fev26":2031.0,"verbas":{"Aux. Creche/Babá":{"fev26":2031.0,"mar26":0.0}}},{"id":22109,"estab":"NU PAGAMENTOS","fev26":1924.88,"verbas":{"Aux. Creche/Babá":{"fev26":1848.0,"mar26":616.0},"Seguros":{"fev26":76.88,"mar26":88.21}}},{"id":45626,"estab":"NU BRASIL TECNOLOGIA","fev26":1415.08,"verbas":{"Aux. Creche/Babá":{"fev26":1320.0,"mar26":5898.0},"Seguros":{"fev26":95.08,"mar26":0.0}}},{"id":2258,"estab":"NU BRASIL TECNOLOGIA","fev26":1320.0,"verbas":{"Aux. Creche/Babá":{"fev26":1320.0,"mar26":0.0}}},{"id":59506,"estab":"NU BRASIL TECNOLOGIA","fev26":1320.0,"verbas":{"Aux. Creche/Babá":{"fev26":1320.0,"mar26":0.0}}},{"id":43062,"estab":"NU PAGAMENTOS","fev26":1286.57,"verbas":{"Seguros":{"fev26":54.57,"mar26":56.22},"Aux. Creche/Babá":{"fev26":1232.0,"mar26":616.0}}},{"id":49452,"estab":"NU PAGAMENTOS","fev26":1274.91,"verbas":{"Seguros":{"fev26":42.91,"mar26":44.21},"Aux. Creche/Babá":{"fev26":1232.0,"mar26":616.0}}},{"id":44345,"estab":"NU FINANCEIRA","fev26":1210.83,"verbas":{"Aux. Creche/Babá":{"fev26":1200.0,"mar26":600.0},"Seguros":{"fev26":10.83,"mar26":0.0}}},{"id":22063,"estab":"NU FINANCEIRA","fev26":959.91,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":2464.0},"Fig. Parentais":{"fev26":879.0,"mar26":879.0},"Seguros":{"fev26":80.91,"mar26":0.0}}},{"id":39235,"estab":"NU BRASIL TECNOLOGIA","fev26":942.48,"verbas":{"Vale Transp.":{"fev26":202.24,"mar26":0.0},"VT Custo Emp.":{"fev26":269.0,"mar26":0.0},"VT Total Util.":{"fev26":471.24,"mar26":0.0}}},{"id":62358,"estab":"NU BRASIL TECNOLOGIA","fev26":916.69,"verbas":{"Aux. Creche/Babá":{"fev26":0.0,"mar26":1769.0},"Fig. Parentais":{"fev26":879.0,"mar26":879.0},"Seguros":{"fev26":37.69,"mar26":0.0}}},{"id":64147,"estab":"NU PAGAMENTOS","fev26":879.0,"verbas":{"Fig. Parentais":{"fev26":879.0,"mar26":0.0}}},{"id":39848,"estab":"NU PAGAMENTOS","fev26":879.0,"verbas":{"Fig. Parentais":{"fev26":879.0,"mar26":0.0}}},{"id":3494,"estab":"NU PAGAMENTOS","fev26":765.56,"verbas":{"Aux. Creche/Babá":{"fev26":704.0,"mar26":704.0},"Seguros":{"fev26":61.56,"mar26":0.0}}},{"id":48994,"estab":"NU PAGAMENTOS","fev26":755.16,"verbas":{"Aux. Creche/Babá":{"fev26":704.0,"mar26":704.0},"Seguros":{"fev26":51.16,"mar26":0.0}}},{"id":64517,"estab":"NU FINANCEIRA","fev26":744.4,"verbas":{"Aux. Creche/Babá":{"fev26":704.0,"mar26":704.0},"Seguros":{"fev26":40.4,"mar26":0.0}}},{"id":51015,"estab":"NU PAGAMENTOS","fev26":738.5,"verbas":{"Aux. Creche/Babá":{"fev26":704.0,"mar26":704.0},"Seguros":{"fev26":34.5,"mar26":0.0}}},{"id":63542,"estab":"NU FINANCEIRA","fev26":700.0,"verbas":{"Aux. Creche/Babá":{"fev26":700.0,"mar26":0.0}}}],"verba_hc":{"Copart. Assist. Médica":{"hc_fev":258,"hc_mar":1397,"val_fev":21981.39,"val_mar":206935.82},"Importação Copart.":{"hc_fev":256,"hc_mar":1404,"val_fev":21499.12,"val_mar":211722.67},"Seguros":{"hc_fev":7967,"hc_mar":8067,"val_fev":304461.9,"val_mar":319059.74},"Fig. Parentais":{"hc_fev":111,"hc_mar":117,"val_fev":113391.0,"val_mar":118665.0},"Desc. Idiomas":{"hc_fev":260,"hc_mar":213,"val_fev":39000.0,"val_mar":31950.0},"Aux. Creche/Babá":{"hc_fev":394,"hc_mar":483,"val_fev":427029.96,"val_mar":505560.20999999996},"Vale Transp.":{"hc_fev":133,"hc_mar":140,"val_fev":12498.43,"val_mar":13000.32},"VT Custo Emp.":{"hc_fev":69,"hc_mar":84,"val_fev":13596.73,"val_mar":16371.92},"VT Total Util.":{"hc_fev":135,"hc_mar":151,"val_fev":26095.16,"val_mar":29372.24},"Fig. Parentais Retro.":{"hc_fev":5,"hc_mar":8,"val_fev":45504.62,"val_mar":46530.31},"Copart. pendente":{"hc_fev":5,"hc_mar":21,"val_fev":1533.9,"val_mar":6308.9},"Pgto VT":{"hc_fev":16,"hc_mar":9,"val_fev":4127.94,"val_mar":2399.75},"Dev. Idiomas":{"hc_fev":3,"hc_mar":1,"val_fev":600.0,"val_mar":300.0},"Dev. VT":{"hc_fev":1,"hc_mar":0,"val_fev":50.0,"val_mar":0.0},"Assist. Méd. Ant.":{"hc_fev":1,"hc_mar":0,"val_fev":551.78,"val_mar":0.0}},"emp_hc":{"NU PAGAMENTOS":{"hc_fev":2555,"hc_mar":2588},"NU ASSET MANAGEMENT LTDA":{"hc_fev":20,"hc_mar":19},"NU FINANCEIRA":{"hc_fev":3634,"hc_mar":3720},"NU CANAIS LTDA":{"hc_fev":27,"hc_mar":28},"NU INVESTIMENTOS":{"hc_fev":222,"hc_mar":222},"NUPAY FOR BUSINESS INSTITUICAO":{"hc_fev":9,"hc_mar":9},"NUCOMMERCE":{"hc_fev":48,"hc_mar":46},"NU CRYPTO":{"hc_fev":116,"hc_mar":114},"OLIVIA AI":{"hc_fev":16,"hc_mar":17},"NU BRASIL TECNOLOGIA":{"hc_fev":1352,"hc_mar":1342},"PROVU SERVICOS DE ADMINISTRACA":{"hc_fev":1,"hc_mar":1}}};
+
+// ─────────────────────────────────────
+// PESSOAS sub-tabs
+// ─────────────────────────────────────
+const PPANES = ['hc','emp','aumento','reducao','novos','deslig'];
+function ptab(id, btn) {
+  PPANES.forEach(p => {
+    const el = document.getElementById('pp-' + p);
+    if (el) el.classList.remove('active');
+  });
+  document.querySelectorAll('#vt-pessoas .vtab').forEach(b => b.classList.remove('active'));
+  const pane = document.getElementById('pp-' + id);
+  if (pane) pane.classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ─────────────────────────────────────
+// RENDER PESSOAS
+// ─────────────────────────────────────
+function renderPessoas() {
+  const p = PESSOAS_DATA;
+  const brlP = v => v == null ? '—' : 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const pctP = v => v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+  const clsP = v => v == null ? 'neu' : v > 0 ? 'pos' : v < 0 ? 'neg' : 'neu';
+
+  // HC por verba
+  const vhc = p.verba_hc;
+  const tbody_hc = document.getElementById('tbody-hc-verba');
+  if (tbody_hc) {
+    tbody_hc.innerHTML = Object.entries(vhc)
+      .sort((a,b) => b[1].hc_mar - a[1].hc_mar)
+      .map(([verba, v]) => {
+        const dhc = v.hc_mar - v.hc_fev;
+        const dval = v.val_mar - v.val_fev;
+        const dvalPct = v.val_fev > 0 ? (dval / v.val_fev * 100) : null;
+        const ticket = v.hc_mar > 0 ? v.val_mar / v.hc_mar : null;
+        return `<tr>
+          <td class="bold">${verba}</td>
+          <td class="num">${v.hc_fev.toLocaleString('pt-BR')}</td>
+          <td class="num bold">${v.hc_mar.toLocaleString('pt-BR')}</td>
+          <td class="num"><span class="${clsP(dhc)}">${dhc >= 0 ? '+' : ''}${dhc}</span></td>
+          <td class="num">${brlP(v.val_fev)}</td>
+          <td class="num bold">${brlP(v.val_mar)}</td>
+          <td class="num"><span class="${clsP(dvalPct)}">${pctP(dvalPct)}</span></td>
+          <td class="num">${ticket ? brlP(ticket) : '—'}</td>
+        </tr>`;
+      }).join('') +
+      `<tr style="background:var(--pu-xl);font-weight:600">
+        <td class="bold" style="color:var(--pu)">TOTAL / MÉDIA</td>
+        <td class="num">${p.total_hc_fev.toLocaleString('pt-BR')}</td>
+        <td class="num" style="color:var(--pu)">${p.total_hc_mar.toLocaleString('pt-BR')}</td>
+        <td class="num"><span class="pos">+${(p.total_hc_mar - p.total_hc_fev)}</span></td>
+        <td colspan="4"></td>
+      </tr>`;
+  }
+
+  // HC por empresa
+  const ehc = p.emp_hc;
+  const tbody_emp = document.getElementById('tbody-hc-emp');
+  if (tbody_emp) {
+    tbody_emp.innerHTML = Object.entries(ehc)
+      .sort((a,b) => b[1].hc_mar - a[1].hc_mar)
+      .map(([emp, v]) => {
+        const dhc = v.hc_mar - v.hc_fev;
+        const dpct = v.hc_fev > 0 ? (dhc / v.hc_fev * 100) : null;
+        return `<tr>
+          <td class="bold">${emp}</td>
+          <td class="num">${v.hc_fev.toLocaleString('pt-BR')}</td>
+          <td class="num bold">${v.hc_mar.toLocaleString('pt-BR')}</td>
+          <td class="num"><span class="${clsP(dhc)}">${dhc >= 0 ? '+' : ''}${dhc}</span></td>
+          <td class="num"><span class="${clsP(dpct)}">${pctP(dpct)}</span></td>
+        </tr>`;
+      }).join('');
+  }
+
+  // Top aumentos
+  const tbody_aum = document.getElementById('tbody-aumento');
+  if (tbody_aum) {
+    tbody_aum.innerHTML = p.top_aumento.map(c => {
+      const verbas_changed = Object.entries(c.verbas)
+        .filter(([k,v]) => Math.abs(v.mar26 - v.fev26) > 0.01)
+        .map(([k,v]) => {
+          const d = v.mar26 - v.fev26;
+          return `<span style="font-size:10px;margin-right:6px;color:${d>0?'var(--red)':'var(--green)'}">${k} (${d>0?'+':''}${d.toFixed(0)})</span>`;
+        }).join('');
+      const dpct = c.delta_pct > 9999 ? '>9999%' : pctP(c.delta_pct);
+      return `<tr class="row-alert">
+        <td class="bold">${c.id}</td>
+        <td style="font-size:11px;color:var(--tx3)">${c.estab}</td>
+        <td class="num">${brlP(c.fev26)}</td>
+        <td class="num bold">${brlP(c.mar26)}</td>
+        <td class="num neg">+${brlP(c.delta_abs)}</td>
+        <td class="num neg">${dpct}</td>
+        <td style="min-width:260px">${verbas_changed}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Top reduções
+  const tbody_red = document.getElementById('tbody-reducao');
+  if (tbody_red) {
+    tbody_red.innerHTML = p.top_reducao.map(c => {
+      const verbas_changed = Object.entries(c.verbas)
+        .filter(([k,v]) => Math.abs(v.mar26 - v.fev26) > 0.01)
+        .map(([k,v]) => {
+          const d = v.mar26 - v.fev26;
+          return `<span style="font-size:10px;margin-right:6px;color:${d>0?'var(--red)':'var(--green)'}">${k} (${d>0?'+':''}${d.toFixed(0)})</span>`;
+        }).join('');
+      return `<tr class="row-warn">
+        <td class="bold">${c.id}</td>
+        <td style="font-size:11px;color:var(--tx3)">${c.estab}</td>
+        <td class="num">${brlP(c.fev26)}</td>
+        <td class="num bold">${brlP(c.mar26)}</td>
+        <td class="num pos">${brlP(c.delta_abs)}</td>
+        <td class="num pos">${pctP(c.delta_pct)}</td>
+        <td style="min-width:260px">${verbas_changed}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Novos
+  const tbody_nov = document.getElementById('tbody-novos');
+  if (tbody_nov) {
+    tbody_nov.innerHTML = p.novos_list.map(c => {
+      const verbas_str = Object.entries(c.verbas)
+        .filter(([k,v]) => v.mar26 > 0)
+        .map(([k,v]) => `<span style="font-size:10px;color:var(--green);margin-right:6px">${k} (R$${v.mar26.toFixed(0)})</span>`)
+        .join('');
+      return `<tr>
+        <td class="bold">${c.id}</td>
+        <td style="font-size:11px;color:var(--tx3)">${c.estab}</td>
+        <td class="num bold" style="color:var(--green)">${brlP(c.mar26)}</td>
+        <td style="min-width:260px">${verbas_str}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Desligamentos
+  const tbody_des = document.getElementById('tbody-deslig');
+  if (tbody_des) {
+    tbody_des.innerHTML = p.deslig_list.map(c => {
+      const verbas_str = Object.entries(c.verbas)
+        .filter(([k,v]) => v.fev26 > 0)
+        .map(([k,v]) => `<span style="font-size:10px;color:var(--red);margin-right:6px">${k} (R$${v.fev26.toFixed(0)})</span>`)
+        .join('');
+      return `<tr>
+        <td class="bold">${c.id}</td>
+        <td style="font-size:11px;color:var(--tx3)">${c.estab}</td>
+        <td class="num bold" style="color:var(--red)">${brlP(c.fev26)}</td>
+        <td style="min-width:260px">${verbas_str}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+// ── Render pessoas on load ──
+renderPessoas();
+
+/* === Dynamic Month Labels === */
+function updateMonthLabels(mes){
+  var maps={'MAR/26':{out25:'OUT/25',nov25:'NOV/25',dez25:'DEZ/25',jan26:'JAN/26',fev26:'FEV/26',mar26:'MAR/26',cur:'MAR/26',prev:'FEV/26'},'ABR/26':{out25:'NOV/25',nov25:'DEZ/25',dez25:'JAN/26',jan26:'FEV/26',fev26:'MAR/26',mar26:'ABR/26',cur:'ABR/26',prev:'MAR/26'}};
+  var m=maps[mes];if(!m)return;
+  document.querySelectorAll('thead tr').forEach(function(tr){var ths=Array.from(tr.querySelectorAll('th'));if(ths.length>=9){ths[3].textContent=m.out25;ths[4].textContent=m.nov25;ths[5].textContent=m.dez25;ths[6].textContent=m.jan26;ths[7].textContent=m.fev26;ths[8].textContent=m.mar26;}});
+  document.querySelectorAll('*').forEach(function(el){if(el.children.length<=2&&el.textContent&&!el.querySelector('table,thead,tbody')){var t=el.textContent;if(t.includes('OUT/25')&&t.includes('MAR/26')&&mes==='ABR/26')el.textContent=t.replace('OUT/25','NOV/25').replace(/MAR\/26(?!.*MAR)/,'ABR/26');if(el.children.length===0){if(/Total HC MAR\/26/.test(t))el.textContent=t.replace('MAR/26',m.cur);if(/Novos em MAR\/26/.test(t))el.textContent=t.replace('MAR/26',m.cur);if(/vs.*em FEV\/26/.test(t))el.textContent=t.replace('FEV/26',m.prev);if(/FEV=0.*MAR>0/.test(t))el.textContent='MAR=0, ABR>0';if(/MAR=0.*FEV>0/.test(t))el.textContent='ABR=0, MAR>0';if(/HC por Verba.*FEV\/26.*MAR\/26/.test(t))el.textContent=t.replace(/FEV\/26/g,m.prev).replace(/MAR\/26/,m.cur);if(/HC por Empresa.*FEV\/26.*MAR\/26/.test(t))el.textContent=t.replace(/FEV\/26/g,m.prev).replace(/MAR\/26/,m.cur);}}});
+  document.querySelectorAll('th').forEach(function(th){if(th.closest&&th.closest('thead'))return;var t=th.textContent.trim();if(t==='FEV/26')th.textContent=m.prev;if(t==='MAR/26')th.textContent=m.cur;});
+}
+function loadABR26Example(){document.getElementById('mes').value=ABR26_DATA.mes;document.getElementById('colab').value=ABR26_DATA.colab;document.getElementById('fonte').value=ABR26_DATA.fonte;document.getElementById('total').value=ABR26_DATA.total_mar;document.getElementById('m1').value=ABR26_DATA.m1_conf;document.getElementById('divR').value=ABR26_DATA.m1_div;document.getElementById('m2').value=ABR26_DATA.m2_pct;document.getElementById('comb').value=ABR26_DATA.n_comb;document.getElementById('pend').value=ABR26_DATA.pendentes;}
+(function(){var h=loadHistory();if(!h.find(function(x){return x.mes==='ABR/26'})){var a=JSON.parse(JSON.stringify(ABR26_DATA));a.savedAt=new Date().toISOString();h.unshift(a);saveHistory(h);}})();
+var _origRD=typeof renderDash==='function'?renderDash:null;
+if(_origRD){renderDash=function(d){_origRD(d);if(d&&d.mes)setTimeout(function(){updateMonthLabels(d.mes);renderValidationDetails(d);},50);};}
+
+
+/* === Dynamic Validation Tables === */
+function renderValidationDetails(d) {
+  if (!d || !d.validacao) return;
+  var v = d.validacao;
+  var tables = document.querySelectorAll("table");
+  
+  // Find tables by their header structure
+  tables.forEach(function(t) {
+    var ths = Array.from(t.querySelectorAll("th")).map(function(th){return th.textContent.trim().toUpperCase()});
+    var tbody = t.querySelector("tbody");
+    if (!tbody) return;
+    
+    // Divergências table (has LANÇ. 3807)
+    if (ths.some(function(h){return h.includes("LANÇ")})) {
+      tbody.innerHTML = v.divergencias.map(function(d) {
+        return "<tr><td>"+d.id+"</td><td>"+(d.l3807>0?"R$ "+d.l3807.toFixed(2).replace(".",","):"—")+"</td><td>"+(d.f3807>0?"R$ "+d.f3807.toFixed(2).replace(".",","):"R$ 0,00")+"</td><td>"+(d.f3621>0?"R$ "+d.f3621.toFixed(2).replace(".",","):"—")+"</td><td>"+(d.f3808>0?"R$ "+d.f3808.toFixed(2).replace(".",","):"—")+"</td><td>"+d.obs+"</td><td><span style=\"background:#e74c3c;color:white;padding:2px 8px;border-radius:4px;font-size:11px\">DIVERGÊNCIA</span></td></tr>";
+      }).join("");
+    }
+    
+    // Parciais table (has NOME + FOLHA 3808 but not LANÇ and not COD.)
+    if (ths.includes("NOME") && ths.includes("FOLHA 3808") && !ths.some(function(h){return h.includes("LANÇ")}) && !ths.includes("COD.")) {
+      tbody.innerHTML = v.parciais.map(function(p) {
+        return "<tr><td>"+p.id+"</td><td>—</td><td>"+(p.f3807>0?"R$ "+p.f3807.toFixed(2).replace(".",","):"—")+"</td><td>"+(p.f3621>0?"R$ "+p.f3621.toFixed(2).replace(".",","):"—")+"</td><td>R$ "+p.f3808.toFixed(2).replace(".",",")+"</td><td>"+p.obs+"</td><td><span style=\"background:#e67e22;color:white;padding:2px 8px;border-radius:4px;font-size:11px\">Desc. Parcial</span></td></tr>";
+      }).join("");
+    }
+    
+    // Pendentes table (has COD. + VAL. LANÇAMENTO or VAL.)
+    if (ths.includes("COD.") && ths.some(function(h){return h.includes("VAL")})) {
+      tbody.innerHTML = v.pendentes.map(function(p) {
+        return "<tr><td>"+p.id+"</td><td>"+(p.nome||"—")+"</td><td>"+p.cod+"</td><td>"+p.desc+"</td><td class=\"num\">R$ "+p.valor.toFixed(2).replace(".",",")+"</td><td><span style=\"background:#e74c3c;color:white;padding:2px 8px;border-radius:4px;font-size:11px\">Verificar</span></td></tr>";
+      }).join("");
+    }
+    
+    // Sumário por Categoria table
+    if (ths.includes("CATEGORIA") && ths.includes("QTD")) {
+      var ok = d.n_comb - d.div3807 - d.desc_parcial;
+      var p2ok = ok;
+      tbody.innerHTML =         "<tr><td style=\"font-weight:600\">✓ OK Total</td><td class=\"num\" style=\"font-weight:700\">"+ok+"</td><td>Conferidos e corretos</td><td>Nenhuma</td></tr>"        +"<tr><td>P2 OK — 3807 = 3621</td><td class=\"num\" style=\"font-weight:700\">"+p2ok+"</td><td>Folha 3807 igual a 3621</td><td>Nenhuma</td></tr>"        +"<tr><td style=\"font-weight:600\">⚠ Desconto Mês Seguinte</td><td class=\"num\" style=\"font-weight:700\">"+d.desc_parcial+"</td><td>3808 abatido — sinalizado, não é erro</td><td>Monitorar</td></tr>"        +"<tr><td style=\"font-weight:600;color:#c0392b\">✗ Divergência 3807/3621</td><td class=\"num\" style=\"font-weight:700\">"+d.div3807+"</td><td>3807 ≠ 3621 sem 3808 que justifique</td><td>Verificar</td></tr>"        +"<tr><td style=\"font-weight:600;color:#c0392b\">✗ Pendente Outras Verbas</td><td class=\"num\" style=\"font-weight:700\">"+d.pendentes+"</td><td>Lançamento sem correspondência na folha</td><td>Verificar</td></tr>"        +"<tr><td style=\"font-weight:600;color:#8e44ad\">3856 Só Folha (OK)</td><td class=\"num\" style=\"font-weight:700\">"+d.s3856+"</td><td>Múltiplos de R$ 879 — regra correta</td><td>OK</td></tr>";
+    }
+  });
+  
+  // Update badge counts
+  document.querySelectorAll("*").forEach(function(el){
+    if(el.children.length<=1){
+      var t=el.textContent.trim();
+      if(t.match(/^\d+ divergências?$/))el.textContent=v.divergencias.length+" divergências";
+      if(t.match(/^\d+ parciais de \d+$/))el.textContent=v.parciais.length+" parciais de "+v.parciais.length;
+      if(t.match(/^\d+ pendentes?$/))el.textContent=v.pendentes.length+" pendentes";
+    }
+  });
+}
+
+</script>
+</body>
+</html>
